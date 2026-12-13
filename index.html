@@ -97,25 +97,6 @@
       text-transform: uppercase;
     }
 
-    /* Koleksiyon gruplarını ayıran ince çizgi: header ile aynı görünüm */
-    .collection-divider {
-      width: 70vw;
-      height: 4px;
-      margin: 46px 0 30px;
-      margin-left: 50%;
-      transform: translateX(-50%);
-      border-radius: 999px;
-      background-color: var(--header-bg-base);
-      background-image:
-        radial-gradient(ellipse 65% 85% at 50% 15%, var(--header-lamp-glow) 0%, transparent 72%),
-        radial-gradient(ellipse 100% 100% at 50% 50%, var(--header-bg-base) 25%, var(--header-bg-deep) 100%);
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, .38),
-        0 4px 10px -2px rgba(18, 28, 42, .22),
-        inset 0 1px 0 rgba(214, 174, 102, .28),
-        inset 0 -1px 0 rgba(0, 0, 0, .5);
-    }
-
     /* Eşit boyda kitaplar; çoğaldıkça satırlar sarar ve her satır ortalanır */
     .books {
       display: flex;
@@ -511,8 +492,6 @@
         </span>
       </a>
     </nav>
-
-    <div class="collection-divider" aria-hidden="true"></div>
 
     <h2 class="section-heading">Koridor 2</h2>
 
