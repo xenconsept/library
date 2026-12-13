@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kur'an-ı Kerim Kelime Fihristi</title>
+  <style>
+    :root {
+      --page-bg: #f4ebd0;
+      --surface: #fbf7ec;
+      --surface-alt: #eadec0;
+      --border: #cbb68a;
+      --text: #222522;
+      --muted: #5c574b;
+      --accent: #1d7820;
+      --accent-hover: #155b18;
+      --gold-light: #ebd69f;
+      --gold-dark: #c5a15a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background-color: var(--page-bg);
+      color: var(--text);
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      line-height: 1.35;
+    }
+
+    .fihrist-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .fihrist-header {
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 6px;
+    }
+
+    .fihrist-title {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .fihrist-subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .search-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      padding: 9px 12px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .btn-search {
+      padding: 9px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-search:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-search:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-clear {
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+      border: 1px solid #b38f48;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .status-text {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) minmax(165px, 1.25fr) minmax(170px, 1.25fr);
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold-dark);
+      border-radius: 4px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-left-color 0.15s ease;
+    }
+
+    .result-row:hover {
+      background: var(--surface-alt);
+      border-left-color: var(--accent);
+    }
+
+    .result-row.is-selected {
+      background: #eef6ee;
+      border-color: var(--accent);
+      border-left-color: var(--accent);
+    }
+
+    .row-topic {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .row-ref {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .row-source {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    .message-box {
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .detail-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-topic {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .detail-meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .source-badge {
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+      color: var(--text);
+    }
+
+    .detail-section {
+      margin-bottom: 14px;
+    }
+
+    .detail-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .arabic-text {
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: 4px;
+      font-size: 1.5rem;
+      line-height: 1.85;
+      color: var(--text);
+    }
+
+    .source-versions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .version-card {
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--gold-dark);
+      border-radius: 3px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .version-card.is-primary {
+      border-left-color: var(--accent);
+      background: #f5f1e3;
+    }
+
+    .version-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .version-card mark {
+      background: #e6d08c;
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+
+    .pagination {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    .pagination.is-visible {
+      display: flex;
+    }
+
+    .pagination button {
+      min-width: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #eef6ee;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pagination button.is-active {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .pagination-info {
+      margin: 0 8px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 640px) {
+      .result-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .row-source {
+        text-align: left;
+      }
+
+      .arabic-text {
+        font-size: 1.28rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="fihrist-container">
+    <header class="fihrist-header">
+      <h1 class="fihrist-title">Kur'an-ı Kerim Kelime Fihristi</h1>
+      <p class="fihrist-subtitle">Aramak istediğiniz kelimeyi yazıp "Ara" butonuna basın. Birden fazla açık kaynak taranır.</p>
+    </header>
+
+    <section class="search-panel" aria-label="Arama Kutusu">
+      <label for="searchInput" class="search-label">Aranacak Kelime</label>
+      <div class="search-row">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          autocomplete="off"
+        />
+        <button type="button" id="searchBtn" class="btn-search">Ara</button>
+        <button type="button" id="clearBtn" class="btn-clear">Temizle</button>
+      </div>
+      <div id="statusText" class="status-text" aria-live="polite"></div>
+    </section>
+
+    <nav id="paginationTop" class="pagination" aria-label="Sayfa gezinme üst"></nav>
+    <section id="resultsList" class="results-list" aria-label="Sonuç Listesi"></section>
+    <nav id="paginationBottom" class="pagination" aria-label="Sayfa gezinme alt"></nav>
+
+    <section id="detailPanel" class="detail-panel" aria-label="Ayet Detayı" hidden>
+      <div class="detail-head">
+        <div>
+          <div id="detailTopic" class="detail-topic"></div>
+          <div id="detailMeta" class="detail-meta"></div>
+        </div>
+        <span id="detailSource" class="source-badge"></span>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-label">Arapça Metin</div>
+        <div id="arabicText" class="arabic-text" dir="rtl" lang="ar"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-label">Kaynaklara Göre Ayet Karşılıkları</div>
+        <div id="sourceVersions" class="source-versions"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const ARABIC_EDITION = "quran-uthmani";
+
+      const SURAH_NAMES_TR = {
+        1: "Fatiha", 2: "Bakara", 3: "Al-i İmran", 4: "Nisa", 5: "Maide",
+        6: "En'am", 7: "A'raf", 8: "Enfal", 9: "Tevbe", 10: "Yunus",
+        11: "Hud", 12: "Yusuf", 13: "Ra'd", 14: "İbrahim", 15: "Hicr",
+        16: "Nahl", 17: "İsra", 18: "Kehf", 19: "Meryem", 20: "Taha",
+        21: "Enbiya", 22: "Hac", 23: "Mü'minun", 24: "Nur", 25: "Furkan",
+        26: "Şuara", 27: "Neml", 28: "Kasas", 29: "Ankebut", 30: "Rum",
+        31: "Lokman", 32: "Secde", 33: "Ahzab", 34: "Sebe'", 35: "Fatır",
+        36: "Yasin", 37: "Saffat", 38: "Sad", 39: "Zümer", 40: "Mü'min",
+        41: "Fussilet", 42: "Şura", 43: "Zuhruf", 44: "Duhan", 45: "Casiye",
+        46: "Ahkaf", 47: "Muhammed", 48: "Fetih", 49: "Hucurat", 50: "Kaf",
+        51: "Zariyat", 52: "Tur", 53: "Necm", 54: "Kamer", 55: "Rahman",
+        56: "Vakıa", 57: "Hadid", 58: "Mücadele", 59: "Haşr", 60: "Mümtehine",
+        61: "Saff", 62: "Cuma", 63: "Münafikun", 64: "Tegabün", 65: "Talak",
+        66: "Tahrim", 67: "Mülk", 68: "Kalem", 69: "Hakka", 70: "Mearic",
+        71: "Nuh", 72: "Cin", 73: "Müzzemmil", 74: "Müddessir", 75: "Kıyamet",
+        76: "İnsan", 77: "Mürselat", 78: "Nebe'", 79: "Naziat", 80: "Abese",
+        81: "Tekvir", 82: "İnfitar", 83: "Mutaffifin", 84: "İnşikak", 85: "Büruc",
+        86: "Tarık", 87: "A'la", 88: "Gaşiye", 89: "Fecr", 90: "Beled",
+        91: "Şems", 92: "Leyl", 93: "Duha", 94: "İnşirah", 95: "Tin",
+        96: "Alak", 97: "Kadir", 98: "Beyyine", 99: "Zilzal", 100: "Adiyat",
+        101: "Karia", 102: "Tekasür", 103: "Asr", 104: "Hümeze", 105: "Fil",
+        106: "Kureyş", 107: "Maun", 108: "Kevser", 109: "Kafirun", 110: "Nasr",
+        111: "Tebbet", 112: "İhlas", 113: "Felak", 114: "Nas"
+      };
+
+      const searchInput = document.getElementById("searchInput");
+      const searchBtn = document.getElementById("searchBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+      const resultsList = document.getElementById("resultsList");
+      const detailPanel = document.getElementById("detailPanel");
+
+      const detailTopic = document.getElementById("detailTopic");
+      const detailMeta = document.getElementById("detailMeta");
+      const detailSource = document.getElementById("detailSource");
+      const arabicText = document.getElementById("arabicText");
+      const sourceVersions = document.getElementById("sourceVersions");
+
+      let availableTrEditions = null;
+      let currentQuery = "";
+      const PAGE_SIZE = 10;
+      let allSearchRows = [];
+      let currentPage = 1;
+
+      function getSurahName(surahNumber, fallbackName) {
+        return SURAH_NAMES_TR[surahNumber] || fallbackName || ("Sure " + surahNumber);
+      }
+
+      function appendHighlightedText(container, text, keyword) {
+        container.textContent = "";
+        if (!text) return;
+        if (!keyword) {
+          container.textContent = text;
+          return;
+        }
+        const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp("(" + escaped + ")", "gi");
+        const parts = text.split(regex);
+
+        parts.forEach(function (part) {
+          if (part.toLowerCase() === keyword.toLowerCase()) {
+            const mark = document.createElement("mark");
+            mark.textContent = part;
+            container.appendChild(mark);
+          } else {
+            container.appendChild(document.createTextNode(part));
+          }
+        });
+      }
+
+      async function discoverTurkishEditions() {
+        if (Array.isArray(availableTrEditions) && availableTrEditions.length > 0) {
+          return availableTrEditions;
+        }
+
+        // AlQuran Cloud'un dokümante edilmiş edisyon uç noktalarını sırayla dene.
+        // /edition/tr yolu bazı eski örneklerde kullanılsa da resmi dokümanda
+        // dil filtresi /edition?format=text&language=tr şeklindedir.
+        const endpoints = [
+          "https://api.alquran.cloud/v1/edition?format=text&language=tr",
+          "https://api.alquran.cloud/v1/edition?language=tr",
+          "https://api.alquran.cloud/v1/language/tr",
+          "https://api.alquran.cloud/v1/edition/tr"
+        ];
+
+        for (const endpoint of endpoints) {
+          try {
+            const res = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+            if (!res.ok) continue;
+            const json = await res.json();
+            const data = Array.isArray(json.data) ? json.data : [];
+            const editions = data
+              .filter(item => {
+                const language = String(item.language || "").toLowerCase();
+                const format = String(item.format || "text").toLowerCase();
+                const type = String(item.type || "translation").toLowerCase();
+                return language === "tr" && format === "text" &&
+                  (type === "translation" || type === "tafsir" || type === "quran");
+              })
+              .map(item => ({
+                identifier: item.identifier,
+                name: item.name || item.englishName || item.identifier
+              }))
+              .filter(item => item.identifier);
+
+            if (editions.length) {
+              // Aynı edisyon farklı uç noktalardan gelirse tekilleştir.
+              const unique = new Map();
+              editions.forEach(item => unique.set(item.identifier, item));
+              availableTrEditions = Array.from(unique.values());
+              break;
+            }
+          } catch (err) {
+            // Sonraki dokümante edilmiş uç noktayı dene.
+          }
+        }
+
+        // API kataloğu erişilemezse yalnızca doğrulanmış AlQuran Cloud
+        // Türkçe edisyon kimliklerini kullan. Uydurma slug ekleme.
+        if (!Array.isArray(availableTrEditions) || !availableTrEditions.length) {
+          availableTrEditions = [
+            { identifier: "tr.diyanet", name: "Diyanet İşleri Başkanlığı" },
+            { identifier: "tr.yazir", name: "Elmalılı Hamdi Yazır" }
+          ];
+        }
+
+        return availableTrEditions;
+      }
+
+      async function searchInEdition(query, edition) {
+        const url =
+          "https://api.alquran.cloud/v1/search/" +
+          encodeURIComponent(query) +
+          "/all/" +
+          encodeURIComponent(edition.identifier);
+
+        const res = await fetch(url);
+        if (!res.ok) {
+          if (res.status === 404) return [];
+          throw new Error("HTTP " + res.status);
+        }
+
+        const json = await res.json();
+        const matches = json.data && Array.isArray(json.data.matches) ? json.data.matches : [];
+
+        return matches.map(function (m) {
+          const surahNum = m.surah ? m.surah.number : 0;
+          return {
+            query: query,
+            surahNumber: surahNum,
+            surahName: getSurahName(surahNum, m.surah && m.surah.englishName),
+            ayahNumber: m.numberInSurah,
+            sourceId: edition.identifier,
+            sourceName: edition.name,
+            text: m.text || ""
+          };
+        });
+      }
+
+      async function loadAyahFromEdition(surahNumber, ayahNumber, edition) {
+        const url =
+          "https://api.alquran.cloud/v1/ayah/" +
+          encodeURIComponent(surahNumber + ":" + ayahNumber) +
+          "/" +
+          encodeURIComponent(edition.identifier);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        return {
+          sourceName: edition.name,
+          sourceId: edition.identifier,
+          text: (json.data && json.data.text) ? json.data.text : ""
+        };
+      }
+
+      async function openEntryDetail(entry, rowEl) {
+        resultsList.querySelectorAll(".result-row").forEach(function (el) {
+          el.classList.remove("is-selected");
+        });
+        rowEl.classList.add("is-selected");
+
+        detailPanel.hidden = false;
+        detailTopic.textContent = "Aranan Kelime: " + entry.query;
+        detailMeta.textContent =
+          entry.surahName +
+          " Suresi — " +
+          entry.ayahNumber +
+          ". Ayet (" +
+          entry.surahNumber +
+          ":" +
+          entry.ayahNumber +
+          ")";
+        detailSource.textContent = entry.sourceName;
+        arabicText.textContent = "Arapça metin yükleniyor...";
+        sourceVersions.innerHTML = "";
+
+        const primaryCard = document.createElement("div");
+        primaryCard.className = "version-card is-primary";
+
+        const primaryTitle = document.createElement("div");
+        primaryTitle.className = "version-title";
+        primaryTitle.textContent = entry.sourceName + " (Seçilen Kaynak)";
+
+        const primaryBody = document.createElement("div");
+        appendHighlightedText(primaryBody, entry.text, entry.query);
+
+        primaryCard.appendChild(primaryTitle);
+        primaryCard.appendChild(primaryBody);
+        sourceVersions.appendChild(primaryCard);
+
+        detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        const ayahRef = entry.surahNumber + ":" + entry.ayahNumber;
+
+        try {
+          const arRes = await fetch(
+            "https://api.alquran.cloud/v1/ayah/" + encodeURIComponent(ayahRef) + "/" + ARABIC_EDITION
+          );
+          if (arRes.ok) {
+            const arJson = await arRes.json();
+            arabicText.textContent =
+              arJson.data && arJson.data.text ? arJson.data.text : "Arapça metin alınamadı.";
+          } else {
+            arabicText.textContent = "Arapça metin alınamadı.";
+          }
+        } catch (err) {
+          arabicText.textContent = "Arapça metin yüklenirken bağlantı hatası oluştu.";
+        }
+
+        const editions = await discoverTurkishEditions();
+        const otherEditions = editions.filter(function (ed) {
+          return ed.identifier !== entry.sourceId;
+        });
+
+        const settledOthers = await Promise.allSettled(
+          otherEditions.map(function (ed) {
+            return loadAyahFromEdition(entry.surahNumber, entry.ayahNumber, ed);
+          })
+        );
+
+        settledOthers.forEach(function (res) {
+          if (res.status === "fulfilled" && res.value.text) {
+            const card = document.createElement("div");
+            card.className = "version-card";
+
+            const title = document.createElement("div");
+            title.className = "version-title";
+            title.textContent = res.value.sourceName;
+
+            const body = document.createElement("div");
+            appendHighlightedText(body, res.value.text, entry.query);
+
+            card.appendChild(title);
+            card.appendChild(body);
+            sourceVersions.appendChild(card);
+          }
+        });
+      }
+
+      function buildPagination(container, totalPages) {
+        container.innerHTML = "";
+        if (allSearchRows.length <= PAGE_SIZE || totalPages <= 1) {
+          container.classList.remove("is-visible");
+          return;
+        }
+
+        container.classList.add("is-visible");
+
+        const previous = document.createElement("button");
+        previous.type = "button";
+        previous.textContent = "Önceki";
+        previous.disabled = currentPage === 1;
+        previous.setAttribute("aria-label", "Önceki sayfa");
+        previous.addEventListener("click", function () {
+          if (currentPage > 1) changePage(currentPage - 1);
+        });
+        container.appendChild(previous);
+
+        // Çok uzun sonuçlarda aktif sayfanın çevresindeki sayfaları göster.
+        const start = Math.max(1, currentPage - 2);
+        const end = Math.min(totalPages, currentPage + 2);
+        if (start > 1) {
+          addPageButton(container, 1);
+          if (start > 2) addPageEllipsis(container);
+        }
+        for (let page = start; page <= end; page++) {
+          addPageButton(container, page);
+        }
+        if (end < totalPages) {
+          if (end < totalPages - 1) addPageEllipsis(container);
+          addPageButton(container, totalPages);
+        }
+
+        const next = document.createElement("button");
+        next.type = "button";
+        next.textContent = "Sonraki";
+        next.disabled = currentPage === totalPages;
+        next.setAttribute("aria-label", "Sonraki sayfa");
+        next.addEventListener("click", function () {
+          if (currentPage < totalPages) changePage(currentPage + 1);
+        });
+        container.appendChild(next);
+
+        const info = document.createElement("span");
+        info.className = "pagination-info";
+        info.textContent = currentPage + " / " + totalPages + " sayfa";
+        container.appendChild(info);
+      }
+
+      function addPageButton(container, page) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(page);
+        button.classList.toggle("is-active", page === currentPage);
+        if (page === currentPage) button.setAttribute("aria-current", "page");
+        button.addEventListener("click", function () {
+          changePage(page);
+        });
+        container.appendChild(button);
+      }
+
+      function addPageEllipsis(container) {
+        const span = document.createElement("span");
+        span.className = "pagination-info";
+        span.textContent = "…";
+        container.appendChild(span);
+      }
+
+      function changePage(page) {
+        const totalPages = Math.ceil(allSearchRows.length / PAGE_SIZE);
+        if (page < 1 || page > totalPages || page === currentPage) return;
+        currentPage = page;
+        renderResultsPage();
+        // Sayfa değiştiğinde sonuç alanının başlangıcına dön.
+        resultsList.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderResultsPage() {
+        resultsList.innerHTML = "";
+        const totalPages = Math.ceil(allSearchRows.length / PAGE_SIZE);
+        const startIndex = (currentPage - 1) * PAGE_SIZE;
+        const pageRows = allSearchRows.slice(startIndex, startIndex + PAGE_SIZE);
+
+        pageRows.forEach(function (entry) {
+          const rowBtn = document.createElement("button");
+          rowBtn.type = "button";
+          rowBtn.className = "result-row";
+
+          const colTopic = document.createElement("div");
+          colTopic.className = "row-topic";
+          colTopic.textContent = entry.query;
+
+          const colRef = document.createElement("div");
+          colRef.className = "row-ref";
+          colRef.textContent = entry.surahName + " Suresi • " + entry.ayahNumber + ". Ayet";
+
+          const colSource = document.createElement("div");
+          colSource.className = "row-source";
+          colSource.textContent = entry.sourceName;
+
+          rowBtn.appendChild(colTopic);
+          rowBtn.appendChild(colRef);
+          rowBtn.appendChild(colSource);
+          rowBtn.addEventListener("click", function () {
+            openEntryDetail(entry, rowBtn);
+          });
+          resultsList.appendChild(rowBtn);
+        });
+
+        buildPagination(document.getElementById("paginationTop"), totalPages);
+        buildPagination(document.getElementById("paginationBottom"), totalPages);
+      }
+
+      async function handleSearch() {
+        const query = searchInput.value.trim();
+        resultsList.innerHTML = "";
+        allSearchRows = [];
+        currentPage = 1;
+        document.getElementById("paginationTop").classList.remove("is-visible");
+        document.getElementById("paginationBottom").classList.remove("is-visible");
+        detailPanel.hidden = true;
+
+        if (!query) {
+          statusText.textContent = "Lütfen aramak için bir kelime girin.";
+          return;
+        }
+
+        currentQuery = query;
+        searchBtn.disabled = true;
+        statusText.textContent = '"' + query + '" kelimesi kaynaklarda aranıyor...';
+
+        try {
+          const editions = await discoverTurkishEditions();
+          const settled = await Promise.allSettled(
+            editions.map(function (ed) {
+              return searchInEdition(query, ed);
+            })
+          );
+
+          const rows = [];
+          const activeSourceNames = [];
+          const failedSourceNames = [];
+
+          settled.forEach(function (item, idx) {
+            if (item.status === "fulfilled") {
+              activeSourceNames.push(editions[idx].name);
+              item.value.forEach(function (entry) {
+                rows.push(entry);
+              });
+            } else {
+              failedSourceNames.push(editions[idx].name);
+            }
+          });
+
+          if (rows.length === 0) {
+            statusText.textContent = '"' + query + '" için taranan kaynaklarda sonuç bulunamadı.';
+            const box = document.createElement("div");
+            box.className = "message-box";
+            box.textContent = "Aradığınız kelimeyle eşleşen bir kayıt bulunamadı.";
+            resultsList.appendChild(box);
+            return;
+          }
+
+          statusText.textContent =
+            '"' +
+            query +
+            '" için ' +
+            activeSourceNames.length +
+            " kaynak taranarak " +
+            rows.length +
+            " sonuç listelendi (" +
+            activeSourceNames.join(", ") +
+            ")." +
+            (failedSourceNames.length ? " Yanıt vermeyen kaynaklar: " + failedSourceNames.join(", ") + "." : "");
+
+          allSearchRows = rows;
+          currentPage = 1;
+          renderResultsPage();
+        } catch (err) {
+          statusText.textContent = "Arama sırasında bir hata oluştu.";
+          const box = document.createElement("div");
+          box.className = "message-box";
+          box.textContent = "Veri kaynaklarına erişilemedi.";
+          resultsList.appendChild(box);
+        } finally {
+          searchBtn.disabled = false;
+        }
+      }
+
+      searchBtn.addEventListener("click", handleSearch);
+
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSearch();
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        currentQuery = "";
+        allSearchRows = [];
+        currentPage = 1;
+        resultsList.innerHTML = "";
+        document.getElementById("paginationTop").innerHTML = "";
+        document.getElementById("paginationBottom").innerHTML = "";
+        document.getElementById("paginationTop").classList.remove("is-visible");
+        document.getElementById("paginationBottom").classList.remove("is-visible");
+        detailPanel.hidden = true;
+        statusText.textContent = "";
+        searchInput.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

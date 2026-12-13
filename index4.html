@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hadis Kitapları Kelime Fihristi</title>
+
+<style>
+#hadisFihristRoot{
+--hf-bg:#f4ebd0;
+--hf-surface:#fbf7ec;
+--hf-alt:#eadec0;
+--hf-border:#cbb68a;
+--hf-text:#222522;
+--hf-muted:#5c574b;
+--hf-accent:#1d7820;
+--hf-hover:#155b18;
+--hf-gold1:#ebd69f;
+--hf-gold2:#c5a15a;
+box-sizing:border-box;width:100%;padding:20px 14px 36px;
+background:var(--hf-bg);color:var(--hf-text);
+font:16px/1.45 Georgia,Cambria,"Times New Roman",serif
+}
+#hadisFihristRoot *,#hadisFihristRoot *:before,#hadisFihristRoot *:after{box-sizing:border-box}
+#hadisFihristRoot .hf-wrap{max-width:1000px;margin:auto}
+#hadisFihristRoot .hf-head,
+#hadisFihristRoot .hf-search,
+#hadisFihristRoot .hf-detail,
+#hadisFihristRoot .hf-msg{
+background:var(--hf-surface);border:1px solid var(--hf-border);border-radius:6px
+}
+#hadisFihristRoot .hf-head{padding:14px 16px;margin-bottom:14px;border-top:4px solid var(--hf-accent)}
+#hadisFihristRoot .hf-title{margin:0 0 4px;font-size:1.35rem}
+#hadisFihristRoot .hf-sub{margin:0;color:var(--hf-muted);font-size:.9rem}
+#hadisFihristRoot .hf-search{padding:14px 16px;margin-bottom:14px}
+#hadisFihristRoot .hf-label{display:block;margin:0 0 7px;font-size:.92rem;font-weight:bold}
+#hadisFihristRoot .hf-line{display:flex;gap:8px;flex-wrap:wrap}
+#hadisFihristRoot .hf-input{
+min-width:0;flex:1 1 230px;padding:9px 12px;border:1px solid var(--hf-border);
+border-radius:4px;background:white;color:var(--hf-text);font:inherit
+}
+#hadisFihristRoot .hf-input:focus{outline:2px solid var(--hf-accent);outline-offset:1px}
+#hadisFihristRoot .hf-btn{
+padding:9px 17px;border-radius:4px;font:700 .92rem Georgia,serif;cursor:pointer
+}
+#hadisFihristRoot .hf-go{background:var(--hf-accent);border:1px solid var(--hf-accent);color:white}
+#hadisFihristRoot .hf-go:hover{background:var(--hf-hover)}
+#hadisFihristRoot .hf-clear{
+background:linear-gradient(var(--hf-gold1),var(--hf-gold2));
+border:1px solid #b38f48;color:var(--hf-text)
+}
+#hadisFihristRoot .hf-btn:disabled{opacity:.6;cursor:wait}
+#hadisFihristRoot .hf-status{min-height:1.2em;margin-top:9px;color:var(--hf-muted);font-size:.86rem}
+#hadisFihristRoot .hf-booktools{margin-top:13px;padding-top:11px;border-top:1px solid var(--hf-border)}
+#hadisFihristRoot .hf-bookhead{
+display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px
+}
+#hadisFihristRoot .hf-actions{display:flex;gap:6px;flex-wrap:wrap}
+#hadisFihristRoot .hf-mini{
+padding:5px 9px;border:1px solid var(--hf-border);border-radius:4px;
+background:var(--hf-alt);font:inherit;font-size:.82rem;cursor:pointer
+}
+#hadisFihristRoot .hf-books{
+display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;
+max-height:220px;overflow:auto;padding:8px;border:1px solid var(--hf-border);
+border-radius:4px;background:#fff
+}
+#hadisFihristRoot .hf-bookopt{display:flex;align-items:flex-start;gap:6px;font-size:.84rem;cursor:pointer}
+#hadisFihristRoot .hf-bookopt input{margin-top:4px;accent-color:var(--hf-accent)}
+#hadisFihristRoot .hf-note{margin:7px 0 0;color:var(--hf-muted);font-size:.78rem}
+#hadisFihristRoot .hf-pages{
+display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+margin:10px 0 14px;padding:9px;background:var(--hf-surface);
+border:1px solid var(--hf-border);border-radius:5px
+}
+#hadisFihristRoot .hf-pages.hf-show{display:flex}
+#hadisFihristRoot .hf-pages button{
+min-width:36px;padding:7px 10px;border:1px solid var(--hf-border);
+border-radius:4px;background:var(--hf-alt);font:inherit;font-size:.86rem;cursor:pointer
+}
+#hadisFihristRoot .hf-pages button:disabled{opacity:.45;cursor:not-allowed}
+#hadisFihristRoot .hf-pages button.hf-active{
+background:var(--hf-accent);border-color:var(--hf-accent);color:white;font-weight:bold
+}
+#hadisFihristRoot .hf-pageinfo{margin:0 7px;color:var(--hf-muted);font-size:.82rem}
+#hadisFihristRoot .hf-results{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+#hadisFihristRoot .hf-row{
+display:grid;grid-template-columns:minmax(150px,1fr) minmax(120px,.7fr) minmax(180px,1.4fr);
+align-items:center;gap:10px;width:100%;padding:10px 13px;text-align:left;
+background:var(--hf-surface);border:1px solid var(--hf-border);
+border-left:4px solid var(--hf-gold2);border-radius:4px;color:var(--hf-text);
+font:inherit;cursor:pointer
+}
+#hadisFihristRoot .hf-row:hover{background:var(--hf-alt);border-left-color:var(--hf-accent)}
+#hadisFihristRoot .hf-row.hf-selected{background:#eef6ee;border-color:var(--hf-accent)}
+#hadisFihristRoot .hf-rowbook{font-weight:bold;font-size:.93rem}
+#hadisFihristRoot .hf-rowref{color:var(--hf-muted);font-size:.85rem}
+#hadisFihristRoot .hf-preview{font-size:.85rem}
+#hadisFihristRoot .hf-msg{padding:13px 15px;border-style:dashed;color:var(--hf-muted);font-size:.91rem}
+#hadisFihristRoot .hf-detail{padding:15px 17px;border-top:3px solid var(--hf-accent)}
+#hadisFihristRoot .hf-dhead{
+display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+flex-wrap:wrap;padding-bottom:10px;margin-bottom:13px;border-bottom:1px solid var(--hf-border)
+}
+#hadisFihristRoot .hf-dtitle{font-size:1.1rem;font-weight:bold}
+#hadisFihristRoot .hf-dmeta{margin-top:3px;color:var(--hf-muted);font-size:.85rem}
+#hadisFihristRoot .hf-grade{
+padding:4px 9px;border-radius:999px;background:linear-gradient(var(--hf-gold1),var(--hf-gold2));
+font-size:.8rem;font-weight:bold
+}
+#hadisFihristRoot .hf-section{margin-bottom:13px}
+#hadisFihristRoot .hf-section:last-child{margin-bottom:0}
+#hadisFihristRoot .hf-dlabel{
+margin-bottom:6px;color:var(--hf-muted);font-size:.78rem;font-weight:bold;letter-spacing:.04em
+}
+#hadisFihristRoot .hf-arabic{
+padding:12px 14px;background:var(--hf-alt);border-radius:4px;
+text-align:right;font-size:1.4rem;line-height:1.9
+}
+#hadisFihristRoot .hf-turkish{
+padding:11px 13px;background:#f5f1e3;border-left:3px solid var(--hf-accent);
+border-radius:3px;font-size:.96rem;line-height:1.65
+}
+@media(max-width:700px){
+#hadisFihristRoot .hf-books{grid-template-columns:repeat(2,minmax(0,1fr))}
+#hadisFihristRoot .hf-row{grid-template-columns:1fr;gap:3px}
+#hadisFihristRoot .hf-arabic{font-size:1.22rem}
+}
+@media(max-width:420px){
+#hadisFihristRoot .hf-books{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div id="hadisFihristRoot">
+<main class="hf-wrap">
+
+<header class="hf-head">
+<h1 class="hf-title">Hadis Kitapları Kelime Fihristi</h1>
+<p class="hf-sub">
+Bir kelimeyi hadis kütüphanesinde arayın; eşleşen kaynakları, hadis numaralarını ve metinleri görüntüleyin.
+</p>
+</header>
+
+<section class="hf-search" aria-label="Hadis arama alanı">
+
+<label class="hf-label" for="hfSearchInput">Aranacak kelime veya ifade</label>
+
+<div class="hf-line">
+<input id="hfSearchInput" class="hf-input" type="search"
+autocomplete="off" placeholder="Örn. niyet, ilim, sabır...">
+<button id="hfSearchBtn" type="button" class="hf-btn hf-go">Ara</button>
+<button id="hfClearBtn" type="button" class="hf-btn hf-clear">Temizle</button>
+</div>
+
+<div class="hf-booktools">
+
+<div class="hf-bookhead">
+<strong class="hf-label" style="margin:0">Taranacak hadis kitapları</strong>
+<div class="hf-actions">
+<button id="hfSelectAll" type="button" class="hf-mini">Tümünü seç</button>
+<button id="hfSelectNone" type="button" class="hf-mini">Seçimi kaldır</button>
+</div>
+</div>
+
+<div id="hfBooks" class="hf-books">
+<span class="hf-note">Hadis kitapları yükleniyor...</span>
+</div>
+
+</div>
+
+<div id="hfStatus" class="hf-status" aria-live="polite">
+Hadis kitapları yükleniyor...
+</div>
+
+</section>
+
+<nav id="hfPaginationTop" class="hf-pages" aria-label="Üst sonuç sayfalaması"></nav>
+
+<section id="hfResults" class="hf-results" aria-label="Hadis arama sonuçları"></section>
+
+<nav id="hfPaginationBottom" class="hf-pages" aria-label="Alt sonuç sayfalaması"></nav>
+
+<section id="hfDetail" class="hf-detail" aria-label="Hadis ayrıntısı" hidden>
+
+<div class="hf-dhead">
+<div>
+<div id="hfDetailTitle" class="hf-dtitle"></div>
+<div id="hfDetailMeta" class="hf-dmeta"></div>
+</div>
+<span id="hfGrade" class="hf-grade"></span>
+</div>
+
+<div class="hf-section">
+<div class="hf-dlabel">ARAPÇA HADİS METNİ</div>
+<div id="hfArabic" class="hf-arabic" dir="rtl" lang="ar"></div>
+</div>
+
+<div class="hf-section">
+<div id="hfTranslationLabel" class="hf-dlabel">TÜRKÇE MEAL</div>
+<div id="hfTurkish" class="hf-turkish"></div>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const API="https://sunnetimiz.com/api/v1";
+const PAGE_SIZE=50;
+const MAX_API_PAGES=20;
+const MIN_REQUEST_INTERVAL=3100;
+
+const root=document.getElementById("hadisFihristRoot");
+const $=id=>root.querySelector("#"+id);
+
+const input=$("hfSearchInput");
+const searchBtn=$("hfSearchBtn");
+const clearBtn=$("hfClearBtn");
+const status=$("hfStatus");
+const booksBox=$("hfBooks");
+const resultsBox=$("hfResults");
+const detail=$("hfDetail");
+const topNav=$("hfPaginationTop");
+const bottomNav=$("hfPaginationBottom");
+
+let books=[];
+let rows=[];
+let resultMap=new Map();
+let streams=[];
+let page=1;
+let totalPages=1;
+let requestId=0;
+let detailRequestId=0;
+let currentQuery="";
+let currentBookSlugs=[];
+let lastApiRequestAt=0;
+let apiQueue=Promise.resolve();
+let searchErrors=[];
+
+const str=v=>v===null||v===undefined?"":String(v);
+
+function cleanText(v){
+if(v===null||v===undefined)return "";
+if(typeof v==="string")return v;
+if(typeof v==="number")return String(v);
+if(typeof v==="object")return str(v.text||v.label||v.name||"");
+return "";
+}
+
+function selectedBooks(){
+return Array.from(
+booksBox.querySelectorAll('input[type="checkbox"]:checked')
+).map(el=>el.value);
+}
+
+function setSelection(mode){
+booksBox.querySelectorAll('input[type="checkbox"]').forEach(el=>{
+el.checked=mode==="all";
+});
+}
+
+function showMessage(message){
+resultsBox.innerHTML="";
+const m=document.createElement("div");
+m.className="hf-msg";
+m.textContent=message;
+resultsBox.append(m);
+}
+
+function getSunnetBookName(h){
+return h?.book?.name||h?.book_name||h?.bookName||"Hadis kaynağı";
+}
+
+function getSunnetRef(h){
+return h?.ref||(h?.book?.slug&&h?.number?h.book.slug+":"+h.number:"");
+}
+
+function normalizeArabic(text){
+return str(text)
+.normalize("NFD")
+.replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+.replace(/[أإآٱ]/g,"ا")
+.replace(/ى/g,"ي")
+.replace(/[^\u0600-\u06FF0-9]/g,"")
+.trim();
+}
+
+function makeKey(h){
+if(h.ref)return "ref:"+String(h.ref).toLowerCase();
+
+const arabic=normalizeArabic(h.arabic);
+if(arabic.length>12)return "ar:"+arabic;
+
+return [
+"fallback",
+str(h.bookName).toLowerCase(),
+str(h.number)
+].join(":");
+}
+
+function queuedFetch(url,id){
+const task=apiQueue.then(async()=>{
+if(id!==requestId)throw Error("İstek iptal edildi.");
+
+const wait=Math.max(
+0,
+MIN_REQUEST_INTERVAL-(Date.now()-lastApiRequestAt)
+);
+
+if(wait>0){
+await new Promise(resolve=>setTimeout(resolve,wait));
+}
+
+if(id!==requestId)throw Error("İstek iptal edildi.");
+
+lastApiRequestAt=Date.now();
+
+let response=await fetch(url,{
+headers:{Accept:"application/json"}
+});
+
+if(response.status===429){
+const retrySeconds=Number(response.headers.get("Retry-After"))||60;
+status.textContent="API istek sınırı doldu. "+retrySeconds+" saniye bekleniyor...";
+
+await new Promise(resolve=>setTimeout(resolve,(retrySeconds+1)*1000));
+
+if(id!==requestId)throw Error("İstek iptal edildi.");
+
+lastApiRequestAt=Date.now();
+
+response=await fetch(url,{
+headers:{Accept:"application/json"}
+});
+}
+
+if(!response.ok){
+throw Error("HTTP "+response.status);
+}
+
+const data=await response.json();
+
+if(id!==requestId)throw Error("İstek iptal edildi.");
+
+if(data?.error){
+throw Error(data.error.message||"API yanıt hatası");
+}
+
+return data;
+});
+
+apiQueue=task.catch(()=>{});
+return task;
+}
+
+async function loadBooks(){
+try{
+const response=await fetch(API+"/books",{
+headers:{Accept:"application/json"}
+});
+
+if(!response.ok)throw Error("HTTP "+response.status);
+
+const data=await response.json();
+books=Array.isArray(data.books)?data.books:[];
+
+if(!books.length)throw Error("Kaynak listesi boş.");
+
+booksBox.innerHTML="";
+
+books.forEach(book=>{
+if(!book.slug)return;
+
+const label=document.createElement("label");
+label.className="hf-bookopt";
+
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.value=book.slug;
+checkbox.checked=true;
+
+const name=document.createElement("span");
+name.textContent=
+book.name+" ("+
+Number(book.hadith_count||0).toLocaleString("tr-TR")+
+")";
+
+label.append(checkbox,name);
+booksBox.append(label);
+});
+
+status.textContent=books.length+" hadis kitabı hazır.";
+
+}catch(error){
+booksBox.textContent="Hadis kitapları yüklenemedi.";
+status.textContent="Kitap listesi yüklenemedi: "+error.message;
+}
+}
+
+function extractArray(data){
+if(Array.isArray(data))return data;
+if(Array.isArray(data?.results))return data.results;
+if(Array.isArray(data?.hadiths))return data.hadiths;
+if(Array.isArray(data?.data))return data.data;
+if(Array.isArray(data?.data?.results))return data.data.results;
+if(Array.isArray(data?.data?.hadiths))return data.data.hadiths;
+if(Array.isArray(data?.items))return data.items;
+if(Array.isArray(data?.data?.items))return data.data.items;
+return [];
+}
+
+function getPagination(data){
+const p=data?.pagination||data?.meta?.pagination||data?.meta||{};
+
+let total=null;
+let pages=null;
+
+const totalCandidates=[
+p.total,p.total_results,p.total_count,p.total_items,
+data?.total,data?.total_results,data?.total_count
+];
+
+for(const value of totalCandidates){
+if(value!==undefined&&value!==null&&value!==""){
+const n=Number(value);
+if(Number.isFinite(n)&&n>=0){
+total=n;
+break;
+}
+}
+}
+
+const pageCandidates=[
+p.total_pages,p.last_page,p.pages,
+data?.total_pages,data?.last_page
+];
+
+for(const value of pageCandidates){
+if(value!==undefined&&value!==null&&value!==""){
+const n=Number(value);
+if(Number.isFinite(n)&&n>=1){
+pages=n;
+break;
+}
+}
+}
+
+if(pages===null&&total!==null){
+pages=Math.ceil(total/PAGE_SIZE);
+}
+
+if(pages===null)pages=MAX_API_PAGES;
+
+return {
+total:total,
+pages:Math.min(MAX_API_PAGES,Math.max(1,pages))
+};
+}
+
+function normalizeHadith(h){
+return {
+provider:"sunnetimiz",
+sourceLabel:"Sünnetimiz.com",
+bookName:getSunnetBookName(h),
+number:h?.number||"",
+ref:getSunnetRef(h),
+arabic:str(h?.arabic||h?.text?.arabic),
+turkish:str(h?.turkish||h?.text?.turkish),
+grade:cleanText(h?.grade?.label||h?.grade),
+raw:h
+};
+}
+
+function addResults(list){
+let added=0;
+
+list.forEach(record=>{
+const key=makeKey(record);
+
+if(!resultMap.has(key)){
+resultMap.set(key,record);
+rows.push(record);
+added++;
+return;
+}
+
+const existing=resultMap.get(key);
+
+if(!existing.arabic&&record.arabic)existing.arabic=record.arabic;
+if(!existing.turkish&&record.turkish)existing.turkish=record.turkish;
+if(!existing.grade&&record.grade)existing.grade=record.grade;
+});
+
+return added;
+}
+
+function makeSearchUrl(match,pageNumber){
+const params=new URLSearchParams();
+
+params.set("q",currentQuery);
+params.set("match",match);
+params.set("limit",String(PAGE_SIZE));
+params.set("page",String(pageNumber));
+
+if(currentBookSlugs.length){
+params.set("book",currentBookSlugs.join(","));
+}
+
+return API+"/search?"+params.toString();
+}
+
+async function fetchStreamPage(stream,pageNumber,id){
+const url=makeSearchUrl(stream.match,pageNumber);
+const data=await queuedFetch(url,id);
+
+const list=extractArray(data).map(normalizeHadith);
+const pagination=getPagination(data);
+
+stream.maxPages=pagination.pages;
+stream.total=pagination.total;
+
+if(!list.length||list.length<PAGE_SIZE||pageNumber>=stream.maxPages){
+stream.done=true;
+}
+
+return list;
+}
+
+async function ensureRows(requiredCount,id){
+while(rows.length<requiredCount){
+if(id!==requestId)return false;
+
+const availableStreams=streams.filter(stream=>
+!stream.done&&stream.nextPage<=stream.maxPages
+);
+
+if(!availableStreams.length)break;
+
+let madeProgress=false;
+
+for(const stream of availableStreams){
+if(id!==requestId)return false;
+if(rows.length>=requiredCount)break;
+
+const requestedPage=stream.nextPage;
+
+status.textContent=
+"Ek sonuçlar getiriliyor: "+
+(stream.match==="all"?"Tüm kelimeler":"Herhangi bir kelime")+
+" — "+requestedPage+". sayfa...";
+
+const list=await fetchStreamPage(stream,requestedPage,id);
+
+if(id!==requestId)return false;
+
+stream.nextPage=requestedPage+1;
+
+const added=addResults(list);
+
+if(added>0)madeProgress=true;
+
+if(!list.length){
+stream.done=true;
+}
+}
+
+if(!madeProgress&&!streams.some(s=>!s.done&&s.nextPage<=s.maxPages)){
+break;
+}
+}
+
+calculateTotalPages();
+return true;
+}
+
+function hasMoreResults(){
+return streams.some(stream=>
+!stream.done&&stream.nextPage<=stream.maxPages
+);
+}
+
+function calculateTotalPages(){
+const loadedPages=Math.ceil(rows.length/PAGE_SIZE);
+totalPages=Math.max(
+1,
+loadedPages+(hasMoreResults()?1:0)
+);
+}
+
+function clearPages(){
+[topNav,bottomNav].forEach(nav=>{
+nav.innerHTML="";
+nav.classList.remove("hf-show");
+});
+}
+
+function addPage(nav,pageNumber){
+const button=document.createElement("button");
+button.type="button";
+button.textContent=pageNumber;
+
+if(pageNumber===page){
+button.className="hf-active";
+button.setAttribute("aria-current","page");
+}
+
+button.addEventListener("click",()=>changePage(pageNumber));
+nav.append(button);
+}
+
+function addEllipsis(nav){
+const span=document.createElement("span");
+span.className="hf-pageinfo";
+span.textContent="…";
+nav.append(span);
+}
+
+function pagination(nav){
+nav.innerHTML="";
+
+if(totalPages<=1){
+nav.classList.remove("hf-show");
+return;
+}
+
+nav.classList.add("hf-show");
+
+const previous=document.createElement("button");
+previous.type="button";
+previous.textContent="Önceki";
+previous.disabled=page<=1;
+previous.addEventListener("click",()=>changePage(page-1));
+nav.append(previous);
+
+let first=Math.max(1,page-2);
+let last=Math.min(totalPages,page+2);
+
+if(first>1){
+addPage(nav,1);
+if(first>2)addEllipsis(nav);
+}
+
+for(let number=first;number<=last;number++){
+addPage(nav,number);
+}
+
+if(last<totalPages){
+if(last<totalPages-1)addEllipsis(nav);
+addPage(nav,totalPages);
+}
+
+const next=document.createElement("button");
+next.type="button";
+next.textContent=hasMoreResults()?"Daha fazla":"Sonraki";
+next.disabled=page>=totalPages;
+next.addEventListener("click",()=>changePage(page+1));
+nav.append(next);
+
+const info=document.createElement("span");
+info.className="hf-pageinfo";
+info.textContent=page+" / "+totalPages+" sayfa";
+nav.append(info);
+}
+
+function render(){
+resultsBox.innerHTML="";
+
+const start=(page-1)*PAGE_SIZE;
+const visible=rows.slice(start,start+PAGE_SIZE);
+
+visible.forEach(h=>{
+const button=document.createElement("button");
+button.type="button";
+button.className="hf-row";
+
+const book=document.createElement("span");
+book.className="hf-rowbook";
+book.textContent=h.bookName||"Hadis kaynağı";
+
+const ref=document.createElement("span");
+ref.className="hf-rowref";
+ref.textContent=
+"Hadis: "+str(h.number||h.ref||"Numara belirtilmemiş");
+
+const preview=document.createElement("span");
+preview.className="hf-preview";
+preview.textContent=
+h.turkish||h.arabic||"Metin ayrıntıda görüntülenebilir.";
+
+button.append(book,ref,preview);
+button.addEventListener("click",()=>openDetail(h,button));
+
+resultsBox.append(button);
+});
+
+pagination(topNav);
+pagination(bottomNav);
+}
+
+/* Başarılı aramalarda durum metni gösterilmez.
+   Kitap listesi ve seçim alanları bu fonksiyondan bağımsızdır. */
+function updateStatus(){
+status.textContent="";
+}
+
+async function changePage(targetPage){
+if(targetPage<1||targetPage>totalPages||targetPage===page)return;
+
+const id=requestId;
+searchBtn.disabled=true;
+
+try{
+const requiredCount=targetPage*PAGE_SIZE;
+const ok=await ensureRows(requiredCount,id);
+
+if(!ok||id!==requestId)return;
+
+const start=(targetPage-1)*PAGE_SIZE;
+
+if(start>=rows.length){
+calculateTotalPages();
+render();
+status.textContent="Bu sayfada gösterilecek başka kayıt bulunamadı.";
+return;
+}
+
+page=targetPage;
+detail.hidden=true;
+
+render();
+updateStatus();
+
+resultsBox.scrollIntoView({
+behavior:"smooth",
+block:"start"
+});
+
+}catch(error){
+if(id===requestId){
+status.textContent="Yeni sonuçlar yüklenemedi: "+error.message;
+}
+}finally{
+if(id===requestId)searchBtn.disabled=false;
+}
+}
+
+async function openDetail(h,button){
+const thisDetail=++detailRequestId;
+
+resultsBox.querySelectorAll(".hf-row").forEach(item=>{
+item.classList.remove("hf-selected");
+});
+
+button.classList.add("hf-selected");
+detail.hidden=false;
+
+$("hfDetailTitle").textContent=
+(h.bookName||"Hadis kaynağı")+" — Hadis "+str(h.number);
+
+$("hfDetailMeta").textContent=
+"Kaynak: Sünnetimiz.com"+(h.ref?" | Kayıt: "+h.ref:"");
+
+$("hfArabic").textContent=h.arabic||"Arapça metin yükleniyor...";
+$("hfTurkish").textContent=h.turkish||"Türkçe meal yükleniyor.";
+$("hfTranslationLabel").textContent="TÜRKÇE MEAL";
+$("hfGrade").textContent=h.grade||"";
+
+detail.scrollIntoView({
+behavior:"smooth",
+block:"nearest"
+});
+
+if(!h.ref){
+$("hfArabic").textContent=h.arabic||"Arapça metin bulunmuyor.";
+$("hfTurkish").textContent=h.turkish||"Türkçe meal bulunmuyor.";
+return;
+}
+
+try{
+const url=API+"/hadith/"+encodeURIComponent(h.ref);
+const response=await fetch(url,{
+headers:{Accept:"application/json"}
+});
+
+if(!response.ok)throw Error("HTTP "+response.status);
+
+const data=await response.json();
+
+if(thisDetail!==detailRequestId)return;
+
+if(data?.error){
+throw Error(data.error.message||"Hadis ayrıntısı alınamadı.");
+}
+
+const hadith=data.hadith||data.data||data;
+
+$("hfDetailTitle").textContent=
+(hadith.book?.name||h.bookName)+
+" — Hadis "+str(hadith.number||h.number);
+
+const meta=[];
+if(hadith.kitab?.title)meta.push("Kitap: "+hadith.kitab.title);
+if(hadith.bab?.title)meta.push("Bâb: "+hadith.bab.title);
+if(hadith.ref)meta.push("Kayıt: "+hadith.ref);
+
+$("hfDetailMeta").textContent=
+"Kaynak: Sünnetimiz.com"+
+(meta.length?" | "+meta.join(" • "):"");
+
+$("hfArabic").textContent=
+str(hadith.arabic||h.arabic)||
+"Arapça metin bulunmuyor.";
+
+$("hfTurkish").textContent=
+str(hadith.turkish||h.turkish)||
+"Bu kaynakta Türkçe meal bulunmuyor.";
+
+$("hfTranslationLabel").textContent="TÜRKÇE MEAL";
+$("hfGrade").textContent=
+cleanText(hadith.grade?.label||hadith.grade||h.grade);
+
+}catch(error){
+if(thisDetail===detailRequestId){
+$("hfArabic").textContent=h.arabic||"Arapça metin yüklenemedi.";
+$("hfTurkish").textContent=h.turkish||"Türkçe meal yüklenemedi.";
+$("hfDetailMeta").textContent=
+"Kaynak: Sünnetimiz.com | Ayrıntı isteği başarısız: "+error.message;
+}
+}
+}
+
+async function runSearch(){
+const query=input.value.trim();
+
+if(query.length<2){
+status.textContent="Arama için en az 2 karakter girin.";
+return;
+}
+
+const chosen=selectedBooks();
+
+if(!chosen.length){
+status.textContent="Lütfen en az bir hadis kitabı seçin.";
+return;
+}
+
+const id=++requestId;
+detailRequestId++;
+
+currentQuery=query;
+currentBookSlugs=chosen.slice();
+
+rows=[];
+resultMap=new Map();
+streams=[];
+page=1;
+totalPages=1;
+searchErrors=[];
+
+resultsBox.innerHTML="";
+clearPages();
+detail.hidden=true;
+
+searchBtn.disabled=true;
+status.textContent='"'+query+'" aranıyor. Sorgular hazırlanıyor...';
+
+const words=query.trim().split(/\s+/).filter(Boolean);
+const matchTypes=words.length>1?["all","any"]:["all"];
+
+streams=matchTypes.map(match=>({
+match:match,
+nextPage:2,
+maxPages:MAX_API_PAGES,
+total:null,
+done:false
+}));
+
+try{
+const initialTasks=streams.map(async stream=>{
+const list=await fetchStreamPage(stream,1,id);
+return {stream,list};
+});
+
+const settled=await Promise.allSettled(initialTasks);
+
+if(id!==requestId)return;
+
+let successfulSources=0;
+
+settled.forEach((result,index)=>{
+const stream=streams[index];
+
+if(result.status==="rejected"){
+if(result.reason?.message!=="İstek iptal edildi."){
+searchErrors.push(
+(stream.match==="all"?"Tüm kelimeler":"Herhangi bir kelime")+
+" sorgusu: "+result.reason.message
+);
+}
+stream.done=true;
+return;
+}
+
+successfulSources++;
+addResults(result.value.list);
+});
+
+if(!successfulSources){
+showMessage(
+"Arama kaynağından yanıt alınamadı. Lütfen biraz sonra tekrar deneyin."
+);
+status.textContent="Arama başarısız: "+searchErrors.join(" | ");
+return;
+}
+
+if(!rows.length){
+showMessage(
+searchErrors.length
+?"Arama sorgularından sonuç alınamadı: "+searchErrors.join(" | ")
+:"Seçilen kitaplarda eşleşen hadis bulunamadı."
+);
+
+status.textContent=
+'"'+query+'" için eşleşen hadis bulunamadı.';
+
+return;
+}
+
+calculateTotalPages();
+render();
+updateStatus();
+
+}catch(error){
+if(id===requestId){
+showMessage("Arama sırasında sorun oluştu: "+error.message);
+status.textContent="Arama tamamlanamadı.";
+}
+}finally{
+if(id===requestId)searchBtn.disabled=false;
+}
+}
+
+$("hfSelectAll").addEventListener("click",()=>{
+setSelection("all");
+});
+
+$("hfSelectNone").addEventListener("click",()=>{
+setSelection("none");
+});
+
+searchBtn.addEventListener("click",runSearch);
+
+input.addEventListener("keydown",event=>{
+if(event.key==="Enter"){
+event.preventDefault();
+runSearch();
+}
+});
+
+clearBtn.addEventListener("click",()=>{
+requestId++;
+detailRequestId++;
+
+input.value="";
+rows=[];
+resultMap=new Map();
+streams=[];
+page=1;
+totalPages=1;
+currentQuery="";
+currentBookSlugs=[];
+searchErrors=[];
+
+resultsBox.innerHTML="";
+clearPages();
+detail.hidden=true;
+searchBtn.disabled=false;
+
+status.textContent="Arama temizlendi.";
+input.focus();
+});
+
+loadBooks();
+
+})();
+</script>
+
+</body>
+</html>

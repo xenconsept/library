@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kur'an-ı Kerim · 30 Cüz Kelime Takipli Tilavet</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="juz-app-container">
+  <div class="juz-main-layout">
+
+    <!-- SOL SÜTUN: üstte bilgi/oynatıcı, altında Arapça panel -->
+    <div class="juz-left-column">
+      <header class="juz-player-section">
+        <section class="juz-info-progress-box" aria-label="Cüz bilgisi ve oynatıcı kontrolleri">
+          <div class="juz-track-info">            
+            <h2 id="juz-title">Tilavet için cüz seçiniz</h2>
+            <div id="juz-sajdah-alert" class="juz-tilavet-notice" hidden></div>
+            <div id="juz-status" class="juz-status">Dinlemek istediğiniz cüzü sağdan seçin.</div>
+          </div>
+          <div class="juz-progress-area">
+            <span id="juz-current-time">00:00</span>
+            <input type="range" id="juz-progress" value="0" min="0" max="100" step="0.1" disabled aria-label="Cüz ilerleme çubuğu">
+            <span id="juz-remaining-time">-00:00</span>
+          </div>
+          <div class="juz-controls-wrapper" aria-label="Tilavet kontrolleri">
+            <button id="juz-play" class="juz-control-btn juz-primary-control" title="Başlat / Devam et" aria-label="Başlat veya devam et" disabled>▶</button>
+            <button id="juz-pause" class="juz-control-btn" title="Beklet" aria-label="Beklet" disabled>⏸</button>
+            <button id="juz-stop" class="juz-control-btn" title="Durdur ve ana ekrana dön" aria-label="Durdur ve ana ekrana dön" disabled>⏹</button>
+          </div>
+          <div class="juz-timing-disclaimer">Kelime vurgusu tilavetin anlık konumunu gösterir. Zamanlamalarda küçük farklılıklar olabilir.</div>
+        </section>
+        <audio id="juz-audio" preload="none"></audio>
+      </header>
+
+      <section class="juz-arabic-panel" id="juz-tracker-container" aria-label="Arapça kelime takip alanı">
+        <div class="juz-tracker-heading">
+          <span class="juz-panel-eyebrow">سْــــــــــــــــــمِ اﷲِالرَّحْمَنِ اارَّحِيم</span>
+          <span class="juz-live-dot" aria-hidden="true"></span>
+        </div>
+        <div id="juz-arabic-tracker" class="juz-arabic-tracker" aria-live="off">
+          <div class="juz-placeholder">...Cüz seçimi bekleniyor</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SAĞ SÜTUN: cüz seçimi -->
+    <main class="juz-selection-section" id="juz-home">
+      <div class="juz-section-heading">
+        <div>
+          <span class="juz-section-kicker">KUR'AN-I KERİM</span>
+          <h1>30 Cüz Tilavet</h1>
+          <p>Okumak istediğiniz cüzü seçin, ardından başlatın.</p>
+        </div>
+        <div class="juz-selection-count">30 CÜZ</div>
+      </div>
+      <div class="juz-grid" id="juz-grid"></div>
+    </main>
+
+  </div>
+</div>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#f0f4f8;color:green;line-height:1.5}
+.juz-app-container{max-width:1440px;margin:0 auto;padding:14px 16px}
+
+/* === 2 sütunlu ana düzen: sol (bilgi + Arapça) / sağ (cüz ızgarası) === */
+.juz-main-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,.95fr);gap:16px;align-items:start}
+.juz-left-column{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;height:calc(100vh - 26px);min-height:0;min-width:0}
+.juz-player-section{flex:0 0 auto;min-width:0}
+
+.juz-info-progress-box{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 16px 12px;border:1px solid #a1a1a1;border-radius:16px;background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 50%,#f0fdf4 100%);box-shadow:0 8px 24px rgba(30,67,48,.07)}
+.juz-track-info{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#juz-title{font-size:clamp(1.1rem,1.6vw,1.4rem);font-weight:700;color:#17633b;letter-spacing:.1px;line-height:1.35}
+.juz-status{font-size:.78rem;color:#65776b;line-height:1.4}
+@keyframes juzBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.juz-tilavet-notice{font-size:.9rem;font-weight:700;color:#b45335;background:#fff4ed;border:1px solid #f4d7c8;border-radius:7px;padding:5px 9px;animation:juzBlink 1.2s infinite}
+.juz-tilavet-notice[hidden]{display:none}
+.juz-progress-area{width:100%;display:flex;align-items:center;gap:10px}
+#juz-current-time,#juz-remaining-time{font-size:.78rem;font-variant-numeric:tabular-nums;color:green;min-width:43px;text-align:center}
+#juz-progress{flex:1;appearance:none;height:5px;background:#d4dfd6;border-radius:5px;outline:none;cursor:pointer}
+#juz-progress::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:green;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}
+#juz-progress::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#b9954e;border:2px solid #fff;cursor:pointer}
+#juz-progress:disabled{cursor:not-allowed;opacity:.5}
+.juz-controls-wrapper{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;border:1px solid #e0e9e1;border-radius:12px;background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 50%,#f0fdf4 100%);width:100%}
+.juz-control-btn{width:44px;height:26px;border:1px solid green;border-radius:10px;background:linear-gradient(0deg,#f0fdf4 0%,#dcfce7 50%,#f0fdf4 100%);color:green;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s ease}
+.juz-control-btn:hover:not(:disabled){background:#edf4ee;border-color:#9ab39f;transform:translateY(-2px)}
+.juz-control-btn.juz-primary-control{background:green;border-color:#315d43;color:#fff}
+.juz-control-btn.juz-primary-control:hover:not(:disabled){background:#244b35;color:#fff}
+.juz-control-btn:disabled{opacity:.35;cursor:not-allowed}
+.juz-timing-disclaimer{color:#879087;font-size:.68rem;line-height:1.45;text-align:center}
+
+/* Arapça panel: sabit 350px yerine sol sütunun kalan yüksekliğini doldurur */
+.juz-arabic-panel{flex:1 1 auto;min-height:180px;min-width:0;width:100%;overflow-y:auto;overflow-x:hidden;background:linear-gradient(160deg,#fffefa 0%,#fbf8ef 100%);border:1px solid #a1a1a1;border-radius:16px;padding:12px 18px 14px;box-shadow:0 8px 24px rgba(75,58,24,.06);scrollbar-width:thin;scrollbar-color:#c6a45b #f5f1e6}
+.juz-tracker-heading{display:flex;align-items:center;justify-content:center;gap:9px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #a1a1a1}
+.juz-live-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#168447;box-shadow:0 0 0 3px rgba(22,132,71,.16);animation:juzLivePulse 1.25s ease-in-out infinite}
+@keyframes juzLivePulse{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 3px rgba(22,132,71,.16),0 0 0 0 rgba(22,132,71,.28)}50%{opacity:.42;transform:scale(.82);box-shadow:0 0 0 5px rgba(22,132,71,.08),0 0 0 7px rgba(22,132,71,0)}}
+@media(prefers-reduced-motion:reduce){.juz-live-dot{animation:none}}
+.juz-arabic-tracker{width:100%;direction:rtl;color:#244b3b;font-family:'Amiri',serif}
+.juz-placeholder{text-align:center;color:#718078;font-family:'Inter',sans-serif;font-size:.9rem;padding:24px 8px}
+.juz-ayah{direction:rtl;display:block;padding:6px 5px 8px;border-bottom:1px solid #b45335;text-align:right;line-height:2.2}
+.juz-ayah:last-child{border-bottom:0}
+.juz-words{display:inline;font-size:1.48rem;font-weight:700;line-height:2.1}
+.juz-word{display:inline;border-radius:6px;padding:1px 2px;transition:color .12s ease,background-color .12s ease,box-shadow .12s ease}
+.juz-word.active{color:#76500d;background:#fff0c7;box-shadow:inset 0 -2px 0 #dfbd70}
+.juz-ayah-number{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:25px;height:25px;margin:0 5px;border:1px solid #d9c58f;border-radius:50%;color:#8b6a25;background:#fbf7eb;font:600 .68rem 'Inter',sans-serif}
+
+/* Sağ sütun: kompakt başlık + dar sütuna uygun 4'lü ızgara, yarıya inmiş dikey boşluklar */
+.juz-selection-section{padding-top:2px;min-width:0}
+.juz-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 10px;padding:0 2px}
+.juz-section-kicker{font-size:.66rem;letter-spacing:2px;font-weight:700;color:#b18b43}
+.juz-section-heading h1{font-size:1.18rem;color:#214c39;font-weight:700;margin-top:2px;line-height:1.3}
+.juz-section-heading p{font-size:.8rem;color:#718078;margin-top:2px}
+.juz-selection-count{font-size:.68rem;letter-spacing:1.5px;color:#52725e;border:1px solid #cbd9ce;border-radius:20px;padding:4px 10px;background:#f0fdf4;white-space:nowrap}
+.juz-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;justify-items:stretch}
+.juz-card{width:100%;max-width:none;min-height:34px;background:linear-gradient(180deg,#e3f2fd 0%,#fafcff 50%,#e3f2fd 100%);border:2px solid #e6e8e6;border-radius:8px;padding:4px 6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.04);transition:all .2s ease;color:green}
+.juz-card:hover{border-color:green;background:#f0f9ff;transform:translateY(-2px);box-shadow:0 6px 14px rgba(2,132,199,.12)}
+.juz-card.active{background:linear-gradient(180deg,#dcfce7,#f0fdf4);border-color:green;box-shadow:0 6px 16px rgba(2,132,199,.18)}
+.juz-card-number{font-size:.9rem;font-weight:700;color:green}
+.juz-card-label{font-size:.82rem;font-weight:600;color:green}
+.juz-sajdah-icon{color:#dc2626;font-size:.95rem;margin-right:4px;filter:drop-shadow(0 1px 1px rgba(127,29,29,.18))}
+.juz-card.has-sajdah{border-color:#e7caca}
+.juz-card.has-sajdah:hover{border-color:#dc2626}
+.juz-card.active .juz-card-number,.juz-card.active .juz-card-label{color:#b45335}
+.juz-card:focus-visible,.juz-control-btn:focus-visible{outline:3px solid #c6a45b;outline-offset:3px}
+
+/* Orta genişlik: sağ sütun 3'lü */
+@media(max-width:1100px){.juz-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Tablet/telefon: tek sütun — bilgi + Arapça üstte, cüz ızgarası altta */
+@media(max-width:900px){
+  .juz-main-layout{grid-template-columns:1fr;gap:12px}
+  .juz-left-column{position:relative;top:auto;height:auto}
+  .juz-info-progress-box{padding:12px 14px 10px;gap:9px}
+  .juz-arabic-panel{flex:none;height:320px;max-height:320px;padding:11px 14px}
+  .juz-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .juz-app-container{padding:12px}
+  .juz-info-progress-box{padding:12px 12px 10px}
+  .juz-controls-wrapper{gap:10px;padding:7px}
+  .juz-control-btn{height:36px}
+  .juz-arabic-panel{height:300px;max-height:300px;padding:11px 12px}
+  .juz-words{font-size:1.28rem}
+  .juz-ayah{line-height:2.05}
+  .juz-section-heading h1{font-size:1.1rem}
+  .juz-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .juz-card{min-height:36px;padding:4px 4px}
+}
+@media(max-width:380px){.juz-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.juz-card-label{font-size:.78rem}}
+</style>
+
+<script>
+(() => {
+"use strict";
+const JUZ_API_ROOT = "https://api-staging.mp3quran.net/v4";
+const JUZ_RECITATION = "mahmoud-husary/r1";
+const audio = document.getElementById("juz-audio");
+const title = document.getElementById("juz-title");
+const alertBox = document.getElementById("juz-sajdah-alert");
+const status = document.getElementById("juz-status");
+const tracker = document.getElementById("juz-arabic-tracker");
+const trackerPanel = document.getElementById("juz-tracker-container");
+const progress = document.getElementById("juz-progress");
+const currentTime = document.getElementById("juz-current-time");
+const remainingTime = document.getElementById("juz-remaining-time");
+const playButton = document.getElementById("juz-play");
+const pauseButton = document.getElementById("juz-pause");
+const stopButton = document.getElementById("juz-stop");
+const grid = document.getElementById("juz-grid");
+
+const surahNamesTr = [
+  "Fâtiha","Bakara","Âl-i İmrân","Nisâ","Mâide","En'âm","A'râf","Enfâl","Tevbe","Yûnus",
+  "Hûd","Yûsuf","Ra'd","İbrâhîm","Hicr","Nahl","İsrâ","Kehf","Meryem","Tâhâ",
+  "Enbiyâ","Hac","Mü'minûn","Nûr","Furkân","Şuarâ","Neml","Kasas","Ankebût","Rûm",
+  "Lokmân","Secde","Ahzâb","Sebe'","Fâtır","Yâsîn","Sâffât","Sâd","Zümer","Mü'min",
+  "Fussilet","Şûrâ","Zuhruf","Duhân","Câsiye","Ahkâf","Muhammed","Fetih","Hucurât","Kâf",
+  "Zâriyât","Tûr","Necm","Kamer","Rahmân","Vâkıa","Hadîd","Mücâdele","Haşr","Mümtehine",
+  "Saf","Cuma","Münâfikûn","Teğâbün","Talâk","Tahrîm","Mülk","Kalem","Hâkka","Meâric",
+  "Nûh","Cin","Müzzemmil","Müddessir","Kıyâmet","İnsan","Mürselât","Nebe","Nâziât","Abese",
+  "Tekvîr","İnfitâr","Mutaffifîn","İnşikâk","Bürûc","Târık","A'lâ","Gâşiye","Fecr","Beled",
+  "Şems","Leyl","Duhâ","İnşirâh","Tîn","Alak","Kadir","Beyyine","Zilzâl","Âdiyât",
+  "Kâria","Tekâsür","Asr","Hümeze","Fîl","Kureyş","Mâûn","Kevser","Kâfirûn","Nasr",
+  "Tebbet","İhlâs","Felak","Nâs"
+];
+function getSurahLatinName(surahNumber) {
+  const name = surahNamesTr[Number(surahNumber)-1];
+  return name ? `Sûretü'l-${name}` : `Sûre ${surahNumber}`;
+}
+
+const sajdahVerses = new Map([
+  [7,[206]],[13,[15]],[16,[50]],[17,[109]],[19,[58]],[22,[18,77]],
+  [25,[60]],[27,[26]],[32,[15]],[38,[24]],[41,[38]],[53,[62]],
+  [84,[21]],[96,[19]]
+]);
+
+let selectedJuz = null;
+let juzAyahs = [];
+let segments = [];
+let segmentIndex = -1;
+let wordEntries = [];
+let wordNodes = new Map();
+let activeWordKey = null;
+let timingAvailable = false;
+let isPlaying = false;
+let isLoading = false;
+let requestToken = 0;
+let segmentStartMs = 0;
+let segmentEndMs = 0;
+let transitionPending = false;
+let totalDurationEstimate = 0;
+let completedDuration = 0;
+
+function makeJuzButtons() {
+  for (let n=1;n<=30;n++) {
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="juz-card";
+    button.dataset.juz=String(n);
+    button.innerHTML=`<span class="juz-card-number">${n}.</span><span class="juz-card-label">Cüz</span>`;
+    button.setAttribute("aria-label",`${n}. cüzü seç`);
+    button.addEventListener("click",()=>selectJuz(n,button));
+    grid.appendChild(button);
+  }
+}
+async function getJSON(url) {
+  const response=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!response.ok) throw new Error(`Sunucu yanıtı: HTTP ${response.status}`);
+  return response.json();
+}
+function showMessage(message) {
+  tracker.replaceChildren();
+  const node=document.createElement("div");
+  node.className="juz-placeholder";
+  node.textContent=message;
+  tracker.appendChild(node);
+}
+function formatTime(seconds) {
+  if(!Number.isFinite(seconds)||seconds<0)return "00:00";
+  const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=Math.floor(seconds%60);
+  return h>0?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function clearActiveWord() {
+  if(activeWordKey&&wordNodes.has(activeWordKey))wordNodes.get(activeWordKey).classList.remove("active");
+  activeWordKey=null;
+}
+function renderAyahs(rows) {
+  wordNodes.clear();clearActiveWord();tracker.replaceChildren();
+  if(!rows.length){showMessage("Bu bölüm için Arapça metin bulunamadı.");return;}
+  rows.forEach(row=>{
+    const ayah=document.createElement("div");ayah.className="juz-ayah";
+    const line=document.createElement("span");line.className="juz-words";
+    row.words.forEach(word=>{
+      const span=document.createElement("span");span.className="juz-word";
+      span.textContent=word.text;span.dataset.key=`${row.ayah}:${word.position}`;
+      line.appendChild(span);line.appendChild(document.createTextNode(" "));
+      wordNodes.set(span.dataset.key,span);
+    });
+    const num=document.createElement("span");num.className="juz-ayah-number";num.textContent=String(row.ayah);
+    ayah.append(line,num);tracker.appendChild(ayah);
+  });
+}
+function parseTimings(response) {
+  const rows=response?.data?.words||response?.words||[];
+  return rows.map((row,index)=>({ayah:Number(row[0]),position:Number(row[1]),start:Number(row[2]),end:Number(row[3]),index}))
+    .filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start).sort((a,b)=>a.start-b.start);
+}
+function parseTimingText(response) {
+  const rows=response?.data?.text?.ayahs||response?.text?.ayahs||[];
+  return rows.map(row=>({ayah:Number(row[0]),words:(row[1]||[]).map(pair=>({position:Number(pair[0]),text:String(pair[1])}))}));
+}
+function getAudioUrl(response) {
+  const d=response?.data||{};
+  return d.files?.original?.url||d.files?.high?.url||d.files?.medium?.url||d.audio_url||d.audioUrl||d.url||null;
+}
+function findWordAt(ms) {
+  let low=0,high=wordEntries.length-1;
+  while(low<=high){const mid=(low+high)>>1,e=wordEntries[mid];if(ms<e.start)high=mid-1;else if(ms>=e.end)low=mid+1;else return e;}
+  return null;
+}
+function syncWord() {
+  if(!timingAvailable||!wordEntries.length)return;
+  const entry=findWordAt(audio.currentTime*1000);
+  const key=entry?`${entry.ayah}:${entry.position}`:null;
+  if(key===activeWordKey)return;
+  clearActiveWord();
+  if(!key||!wordNodes.has(key))return;
+  activeWordKey=key;const node=wordNodes.get(key);node.classList.add("active");
+  const ayah=node.closest(".juz-ayah");
+  if(ayah){
+    const area=trackerPanel.getBoundingClientRect(),rect=ayah.getBoundingClientRect();
+    if(rect.top<area.top+12||rect.bottom>area.bottom-12)ayah.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+}
+function sajdahForJuz(ayahs) {
+  const hits=[];
+  ayahs.forEach(a=>{
+    const surah=Number(a.surah?.number||a.surahNumber);
+    const ayahNo=Number(a.numberInSurah);
+    if(sajdahVerses.get(surah)?.includes(ayahNo))hits.push({surah,ayah:ayahNo,name:a.surah?.englishName||a.surah?.name||`Sûre ${surah}`});
+  });
+  return hits;
+}
+async function markSajdahJuzButtons() {
+  // Cüz seçim ekranında secde ayeti bulunan cüzleri önceden işaretle.
+  const checks=Array.from({length:30},(_,i)=>i+1);
+  const results=await Promise.allSettled(checks.map(n=>getJSON(`https://api.alquran.cloud/v1/juz/${n}`)));
+  results.forEach((result,index)=>{
+    if(result.status!=="fulfilled")return;
+    const ayahs=result.value?.data?.ayahs||[];
+    if(!sajdahForJuz(ayahs).length)return;
+    const n=index+1;
+    const button=grid.querySelector(`.juz-card[data-juz="${n}"]`);
+    if(!button)return;
+    const icon=document.createElement("i");
+    icon.className="fa-solid fa-person-praying juz-sajdah-icon";
+    icon.setAttribute("aria-hidden","true");
+    icon.title="Bu cüzde tilâvet secdesi ayeti bulunur";
+    button.insertBefore(icon,button.firstChild);
+    button.classList.add("has-sajdah");
+    button.setAttribute("aria-label",`${n}. cüzü seç. Tilâvet secdesi ayeti içerir.`);
+    button.title="Tilâvet secdesi ayeti içerir";
+  });
+}
+function setAlert(hits) {
+  if(!hits.length){alertBox.hidden=true;alertBox.textContent="";return;}
+  const unique=[...new Map(hits.map(h=>[`${h.surah}:${h.ayah}`,h])).values()];
+  alertBox.textContent=`Bu cüzde tilâvet secdesi vardır · ${unique.map(h=>`${h.name} ${h.ayah}. âyet`).join(" · ")}`;
+  alertBox.hidden=false;
+}
+function updateProgress() {
+  const duration=audio.duration;
+  if(Number.isFinite(duration)&&duration>0){
+    const local=Math.max(0,audio.currentTime-segmentStartMs/1000);
+    const segmentDuration=Math.max(.1,(segmentEndMs-segmentStartMs)/1000);
+    const ratio=Math.min(1,local/segmentDuration);
+    const overall=segments.length?(completedDuration+ratio*segmentDuration)/Math.max(totalDurationEstimate,completedDuration+segmentDuration):0;
+    progress.value=Math.max(0,Math.min(100,overall*100));
+    currentTime.textContent=formatTime(completedDuration+local);
+    remainingTime.textContent=`-${formatTime(Math.max(0,totalDurationEstimate-completedDuration-local))}`;
+  }
+}
+async function selectJuz(n,button) {
+  const token=++requestToken;
+  audio.pause();isPlaying=false;isLoading=true;transitionPending=false;
+  selectedJuz=n;segments=[];segmentIndex=-1;wordEntries=[];timingAvailable=false;
+  completedDuration=0;totalDurationEstimate=0;segmentStartMs=0;segmentEndMs=0;
+  clearActiveWord();showMessage(`${n}. cüzün başlangıç ve bitiş bilgileri yükleniyor…`);
+  document.querySelectorAll(".juz-card").forEach(b=>b.classList.toggle("active",b===button));
+  title.textContent=`${n}. Cüz`;
+  status.textContent="Cüz bilgileri hazırlanıyor…";
+  alertBox.hidden=true;progress.value=0;currentTime.textContent="00:00";remainingTime.textContent="-00:00";
+  playButton.disabled=true;pauseButton.disabled=true;stopButton.disabled=false;progress.disabled=true;
+  try {
+    const response=await getJSON(`https://api.alquran.cloud/v1/juz/${n}`);
+    if(token!==requestToken)return;
+    if(response?.code!==200||!Array.isArray(response?.data?.ayahs))throw new Error("Cüzün âyet listesi alınamadı.");
+    juzAyahs=response.data.ayahs;
+    const grouped=new Map();
+    juzAyahs.forEach(a=>{
+      const sn=Number(a.surah?.number);
+      if(!grouped.has(sn))grouped.set(sn,{surah:sn,startAyah:Number(a.numberInSurah),endAyah:Number(a.numberInSurah),name:getSurahLatinName(sn)});
+      else grouped.get(sn).endAyah=Number(a.numberInSurah);
+    });
+    segments=[...grouped.values()];
+    if(!segments.length)throw new Error("Cüzün sûre aralıkları belirlenemedi.");
+    const hits=sajdahForJuz(juzAyahs);setAlert(hits);
+    status.textContent=`${segments.length} sûre bölümünden oluşuyor · Başlatmak için ▶ tuşuna basın.`;
+    showMessage("Arapça kelime takibi, tilavet başlatıldığında yüklenecek.");
+    playButton.disabled=false;pauseButton.disabled=true;stopButton.disabled=false;progress.disabled=true;
+    isLoading=false;
+  } catch(error) {
+    if(token!==requestToken)return;
+    isLoading=false;status.textContent="Cüz bilgisi yüklenemedi.";
+    showMessage(`Cüz yüklenemedi: ${error.message}`);
+    playButton.disabled=true;stopButton.disabled=false;
+  }
+}
+async function loadSegment(index,autoplay,token) {
+  if(token!==requestToken)return;
+  if(index>=segments.length){finishJuz();return;}
+  const seg=segments[index];
+  isLoading=true;transitionPending=false;audio.pause();
+  status.textContent=`${selectedJuz}. cüz · ${seg.name} bölümüne geçiliyor…`;
+  wordEntries=[];timingAvailable=false;clearActiveWord();
+  showMessage(`${seg.name} sûresinin kelime zamanlamaları yükleniyor…`);
+  try {
+    const [audioResponse,timingResponse]=await Promise.all([
+      getJSON(`${JUZ_API_ROOT}/recitations/${JUZ_RECITATION}/surahs/${seg.surah}`),
+      getJSON(`${JUZ_API_ROOT}/recitations/${JUZ_RECITATION}/surahs/${seg.surah}/word-timings?include=text`)
+    ]);
+    if(token!==requestToken)return;
+    const audioUrl=getAudioUrl(audioResponse);
+    if(!audioUrl)throw new Error(`${seg.name} için ses dosyası bulunamadı.`);
+    const allTimings=parseTimings(timingResponse);
+    const filtered=allTimings.filter(x=>x.ayah>=seg.startAyah&&x.ayah<=seg.endAyah);
+    const textRows=parseTimingText(timingResponse).filter(x=>x.ayah>=seg.startAyah&&x.ayah<=seg.endAyah);
+    if(!filtered.length||!textRows.length)throw new Error(`${seg.name} bölümünün kelime zamanlaması bulunamadı.`);
+    wordEntries=filtered;renderAyahs(textRows);timingAvailable=true;
+    segmentStartMs=filtered[0].start;segmentEndMs=filtered[filtered.length-1].end;
+    audio.src=audioUrl;audio.load();
+    await new Promise((resolve,reject)=>{
+      const onReady=()=>{cleanup();resolve();};
+      const onError=()=>{cleanup();reject(new Error("Ses dosyası yüklenemedi."));};
+      const cleanup=()=>{audio.removeEventListener("loadedmetadata",onReady);audio.removeEventListener("error",onError);};
+      audio.addEventListener("loadedmetadata",onReady,{once:true});audio.addEventListener("error",onError,{once:true});
+      if(audio.readyState>=1)onReady();
+    });
+    if(token!==requestToken)return;
+    audio.currentTime=segmentStartMs/1000;
+    segmentIndex=index;
+    const segDuration=Math.max(0,(segmentEndMs-segmentStartMs)/1000);
+    completedDuration=segments.slice(0,index).reduce((sum,s)=>sum+(s.estimatedDuration||0),0);
+    segments[index].estimatedDuration=segDuration;
+    totalDurationEstimate=segments.reduce((sum,s)=>sum+(s.estimatedDuration||0),0);
+    title.textContent=`${selectedJuz}. cüz · ${seg.name} · Âyet ${seg.startAyah}–${seg.endAyah}`;
+    status.textContent=`Tilavet sürüyor · ${segmentIndex+1}/${segments.length} sûre bölümü`;
+    progress.disabled=false;pauseButton.disabled=!autoplay;playButton.disabled=false;stopButton.disabled=false;
+    currentTime.textContent=formatTime(completedDuration);remainingTime.textContent=`-${formatTime(Math.max(0,totalDurationEstimate-completedDuration))}`;
+    isLoading=false;
+    if(autoplay){isPlaying=true;await audio.play();}else{isPlaying=false;syncWord();}
+  } catch(error) {
+    if(token!==requestToken)return;
+    isLoading=false;isPlaying=false;status.textContent=`${seg.name} bölümünde sorun oluştu.`;
+    showMessage(`${error.message} Bu cüzün devamı için yeniden Başlat tuşuna basabilirsiniz.`);
+    playButton.disabled=false;pauseButton.disabled=true;
+    console.error(error);
+  }
+}
+async function startOrResume() {
+  if(selectedJuz===null||isLoading)return;
+  if(segmentIndex===-1){const token=requestToken;await loadSegment(0,true,token);return;}
+  if(segmentIndex>=segments.length)return;
+  if(audio.ended||audio.currentTime*1000>=segmentEndMs){return;}
+  try{await audio.play();isPlaying=true;pauseButton.disabled=false;playButton.disabled=false;status.textContent=`${selectedJuz}. cüz · Tilavet devam ediyor.`;}
+  catch(error){status.textContent="Ses başlatılamadı. Tekrar deneyin.";console.error(error);}
+}
+function pausePlayback() {
+  if(selectedJuz===null||segmentIndex<0)return;
+  audio.pause();isPlaying=false;pauseButton.disabled=true;
+  status.textContent=`${selectedJuz}. cüz · Beklemede. ▶ ile devam edebilirsiniz.`;
+}
+async function moveToNextSegment() {
+  if(transitionPending||!isPlaying)return;
+  transitionPending=true;
+  if(segmentIndex+1<segments.length){
+    const token=requestToken;
+    await loadSegment(segmentIndex+1,true,token);
+  } else finishJuz();
+}
+function finishJuz() {
+  audio.pause();isPlaying=false;isLoading=false;transitionPending=false;
+  segmentIndex=segments.length;clearActiveWord();
+  status.textContent=`${selectedJuz}. cüz tamamlandı. Devam etmek için başka bir cüz seçin.`;
+  showMessage(`${selectedJuz}. cüz tamamlandı. Yeni bir cüz seçerek devam edebilirsiniz.`);
+  playButton.disabled=true;pauseButton.disabled=true;progress.value=100;
+  currentTime.textContent=formatTime(totalDurationEstimate);remainingTime.textContent="-00:00";
+}
+function resetToHome() {
+  ++requestToken;audio.pause();audio.removeAttribute("src");audio.load();
+  selectedJuz=null;juzAyahs=[];segments=[];segmentIndex=-1;wordEntries=[];timingAvailable=false;
+  isPlaying=false;isLoading=false;transitionPending=false;completedDuration=0;totalDurationEstimate=0;
+  clearActiveWord();document.querySelectorAll(".juz-card").forEach(b=>b.classList.remove("active"));
+  title.textContent="Tilavet için cüz seçiniz";status.textContent="Dinlemek istediğiniz cüzü sağdan seçin.";
+  alertBox.hidden=true;alertBox.textContent="";showMessage("...Cüz seçimi bekleniyor");
+  progress.value=0;progress.disabled=true;currentTime.textContent="00:00";remainingTime.textContent="-00:00";
+  playButton.disabled=true;pauseButton.disabled=true;stopButton.disabled=true;
+  document.getElementById("juz-home").scrollIntoView({behavior:"smooth",block:"start"});
+}
+playButton.addEventListener("click",startOrResume);
+pauseButton.addEventListener("click",pausePlayback);
+stopButton.addEventListener("click",resetToHome);
+audio.addEventListener("timeupdate",()=>{
+  if(segmentIndex<0||segmentIndex>=segments.length)return;
+  syncWord();updateProgress();
+  if(isPlaying&&!transitionPending&&audio.currentTime*1000>=segmentEndMs-80)moveToNextSegment();
+});
+audio.addEventListener("ended",()=>{
+  if(segmentIndex<0||segmentIndex>=segments.length)return;
+  if(isPlaying&&!transitionPending)moveToNextSegment();
+});
+audio.addEventListener("seeking",syncWord);
+audio.addEventListener("seeked",syncWord);
+progress.addEventListener("input",()=>{
+  if(segmentIndex<0||!Number.isFinite(audio.duration)||!Number.isFinite(segmentEndMs))return;
+  const overall=(Number(progress.value)/100)*Math.max(totalDurationEstimate,1);
+  let offset=overall-completedDuration;
+  const segmentDuration=(segmentEndMs-segmentStartMs)/1000;
+  offset=Math.max(0,Math.min(segmentDuration,offset));
+  audio.currentTime=segmentStartMs/1000+offset;syncWord();updateProgress();
+});
+makeJuzButtons();
+markSajdahJuzButtons();
+})();
+</script>
+</body>
+</html>

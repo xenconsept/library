@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kur'an-ı Kerim · Kelime Takipli Tilavet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="main-layout">
+
+            <!-- SOL SÜTUN: üstte sûre bilgisi/oynatıcı, altında Arapça panel -->
+            <div class="left-column">
+                <header class="player-section">
+                    <section class="info-progress-box" aria-label="Ses oynatıcı kontrolleri">
+                        <div class="track-info">
+                            <span class="panel-eyebrow">Bismillahirrahmanirrahim</span>
+                            <h2 id="surah-display">Dinlemek için sûre seçimi yapınız</h2>
+                            <div id="tilavet-display" class="tilavet-notice" style="display: none;"></div>
+                        </div>
+
+                        <div class="progress-area">
+                            <span id="current-time">00:00</span>
+                            <input type="range" id="progress-bar" value="0" min="0" max="100" step="0.1" disabled aria-label="Ses ilerleme çubuğu">
+                            <span id="remaining-time">-00:00</span>
+                        </div>
+
+                        <div class="controls-wrapper" aria-label="Oynatma kontrolleri">
+                            <button id="btn-prev" class="control-btn" title="Önceki Sure" aria-label="Önceki sure" disabled>⏮</button>
+                            <button id="btn-play" class="control-btn primary-control" title="Oynat" aria-label="Oynat" disabled>▶</button>
+                            <button id="btn-pause" class="control-btn" title="Duraklat" aria-label="Duraklat" disabled>⏸</button>
+                            <button id="btn-stop" class="control-btn" title="Durdur" aria-label="Durdur" disabled>⏹</button>
+                            <button id="btn-next" class="control-btn" title="Sonraki Sure" aria-label="Sonraki sure" disabled>⏭</button>
+                        </div>
+
+                        <div class="timing-disclaimer">Kelime vurgusu tilavetin anlık konumunu gösterir. Zamanlamalarda küçük farklılıklar olabilir.</div>
+                    </section>
+                    <audio id="audio-player"></audio>
+                </header>
+
+                <section class="arabic-ticker-container" id="word-tracker-container" aria-label="Arapça kelime takip alanı">
+                    <div class="tracker-panel-heading">
+                        <span class="panel-eyebrow">سْــــــــــــــــــمِ اﷲِالرَّحْمَنِ اارَّحِيم</span>
+                        <span class="tracker-live-dot" aria-hidden="true"></span>
+                    </div>
+                    <div id="arabic-ticker" class="arabic-ticker" aria-live="off">
+                        <div class="word-tracker-placeholder">...Sûre seçimi bekleniyor</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- SAĞ SÜTUN: 114 SÛRE BUTON LİSTESİ -->
+            <main class="surah-list-section">
+                <div id="surah-grid" class="surah-grid">
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/001_Fatiha.mp3"><span class="surah-tr">1. Fâtiha Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/002_Bakara.mp3"><span class="surah-tr">2. Bakara Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/003_Ali_imran.mp3"><span class="surah-tr">3. Âl-i İmrân Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/004_Nisa.mp3"><span class="surah-tr">4. Nisâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/005_Maide.mp3"><span class="surah-tr">5. Mâide Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/006_Enam.mp3"><span class="surah-tr">6. En'âm Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/007_Araf.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 7. A'râf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/008_Enfal.mp3"><span class="surah-tr">8. Enfâl Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/009_Tevbe.mp3"><span class="surah-tr">9. Tevbe Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/010_Yunus.mp3"><span class="surah-tr">10. Yûnus Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/011_Hud.mp3"><span class="surah-tr">11. Hûd Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/012_Yusuf.mp3"><span class="surah-tr">12. Yûsuf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/013_Rad.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 13. Ra'd Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/014_ibrahim.mp3"><span class="surah-tr">14. İbrâhîm Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/015_Hicr.mp3"><span class="surah-tr">15. Hicr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/016_Nahl.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 16. Nahl Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/017_isra.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 17. İsrâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/018_Kehf.mp3"><span class="surah-tr">18. Kehf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/019_Meryem.mp3"><span class="surah-tr">19. Meryem Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/020_Taha.mp3"><span class="surah-tr">20. Tâhâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/021_Enbiya.mp3"><span class="surah-tr">21. Enbiyâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/022_Hac.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 22. Hac Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/023_Muminun.mp3"><span class="surah-tr">23. Mü'minûn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/024_Nur.mp3"><span class="surah-tr">24. Nûr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/025_Furkan.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 25. Furkân Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/026_Suara.mp3"><span class="surah-tr">26. Şuarâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/027_Neml.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 27. Neml Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/028_Kasas.mp3"><span class="surah-tr">28. Kasas Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/029_Ankebut.mp3"><span class="surah-tr">29. Ankebût Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/030_Rum.mp3"><span class="surah-tr">30. Rûm Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/031_Lokman.mp3"><span class="surah-tr">31. Lokmân Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/032_Secde.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 32. Secde Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/033_Ahzab.mp3"><span class="surah-tr">33. Ahzâb Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/034_Sebe.mp3"><span class="surah-tr">34. Sebe' Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/035_Fatir.mp3"><span class="surah-tr">35. Fâtır Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/036_Yasin.mp3"><span class="surah-tr">36. Yâsîn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/037_Saffat.mp3"><span class="surah-tr">37. Sâffât Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/038_Sad.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 38. Sâd Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/039_Zumer.mp3"><span class="surah-tr">39. Zümer Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/040_Mumin.mp3"><span class="surah-tr">40. Mü'min Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/041_Fuss%C4%B1let.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 41. Fussilet Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/042_Sura.mp3"><span class="surah-tr">42. Şûrâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/043_Zuhruf.mp3"><span class="surah-tr">43. Zuhruf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/044_Duhan.mp3"><span class="surah-tr">44. Duhân Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/045_Casiye.mp3"><span class="surah-tr">45. Câsiye Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/046_Ahkaf.mp3"><span class="surah-tr">46. Ahkâf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/047_Muhammet.mp3"><span class="surah-tr">47. Muhammed Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/048_Fetih.mp3"><span class="surah-tr">48. Fetih Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/049_Hucurat.mp3"><span class="surah-tr">49. Hucurât Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/050_Kaf.mp3"><span class="surah-tr">50. Kâf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/051_Zariyat.mp3"><span class="surah-tr">51. Zâriyât Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/052_Tur.mp3"><span class="surah-tr">52. Tûr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/053_Necm.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 53. Necm Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/054_Kamer.mp3"><span class="surah-tr">54. Kamer Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/055_Rahman.mp3"><span class="surah-tr">55. Rahmân Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/056_Vakia.mp3"><span class="surah-tr">56. Vâkıa Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/057_Hadid.mp3"><span class="surah-tr">57. Hadîd Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/058_Mucadele.mp3"><span class="surah-tr">58. Mücâdele Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/059_Hasr.mp3"><span class="surah-tr">59. Haşr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/060_Mumtehine.mp3"><span class="surah-tr">60. Mümtehine Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/061_Saf.mp3"><span class="surah-tr">61. Saf Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/061_Saf.mp3"><span class="surah-tr">62. Cuma Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/063_Munafikun.mp3"><span class="surah-tr">63. Münâfikûn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/064_Tegabun.mp3"><span class="surah-tr">64. Tegâbün Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/065_Talak.mp3"><span class="surah-tr">65. Talâk Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/066_Tahrim.mp3"><span class="surah-tr">66. Tahrîm Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/067_Mulk.mp3"><span class="surah-tr">67. Mülk Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/068_Kalem.mp3"><span class="surah-tr">68. Kalem Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/069_Hakka.mp3"><span class="surah-tr">69. Hâkka Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/070_Mearic.mp3"><span class="surah-tr">70. Meâric Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/071_Nuh.mp3"><span class="surah-tr">71. Nûh Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/072_Cin.mp3"><span class="surah-tr">72. Cin Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/073_Muzzemmil.mp3"><span class="surah-tr">73. Müzzemmil Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/074_Muddessir.mp3"><span class="surah-tr">74. Müddessir Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/075_Kiyame.mp3"><span class="surah-tr">75. Kıyâme Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/076_insan.mp3"><span class="surah-tr">76. İnsân Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/077_Murselat.mp3"><span class="surah-tr">77. Mürselât Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/078_Nebe.mp3"><span class="surah-tr">78. Nebe' Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/079_Naziat.mp3"><span class="surah-tr">79. Nâziât Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/080_Abese.mp3"><span class="surah-tr">80. Abese Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/081_Tekvir.mp3"><span class="surah-tr">81. Tekvîr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/082_infitar.mp3"><span class="surah-tr">82. İnfitâr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/083_Mutaffifin.mp3"><span class="surah-tr">83. Mutaffifîn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/084_insikak.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 84. İnşikâk Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/085_Buruc.mp3"><span class="surah-tr">85. Burûc Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/086_Tarik.mp3"><span class="surah-tr">86. Târık Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/087_Ala.mp3"><span class="surah-tr">87. A'lâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/088_Gasiye.mp3"><span class="surah-tr">88. Gâşiye Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/089_Fecr.mp3"><span class="surah-tr">89. Fecr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/090_Beled.mp3"><span class="surah-tr">90. Beled Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/091_Sems.mp3"><span class="surah-tr">91. Şems Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/092_Leyl.mp3"><span class="surah-tr">92. Leyl Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/093_Duha.mp3"><span class="surah-tr">93. Duhâ Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/094_insirah.mp3"><span class="surah-tr">94. İnşirâh Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/095_Tin.mp3"><span class="surah-tr">95. Tîn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/096_Alak.mp3"><span class="surah-tr"><xf:fa icon="fas fa-bookmark" aria-hidden="true" style="color: red;"/> 96. Alak Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/097_Kadir.mp3"><span class="surah-tr">97. Kadir Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/098_Beyyine.mp3"><span class="surah-tr">98. Beyyine Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/099_Zilzal.mp3"><span class="surah-tr">99. Zilzâl Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/100_Adiyat.mp3"><span class="surah-tr">100. Âdiyât Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/101_Karia.mp3"><span class="surah-tr">101. Kâria Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/102_Tekasur.mp3"><span class="surah-tr">102. Tekâsür Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/103_Asr.mp3"><span class="surah-tr">103. Asr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/104_Humeze.mp3"><span class="surah-tr">104. Hümeze Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/105_Fil.mp3"><span class="surah-tr">105. Fîl Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/106_Kureys.mp3"><span class="surah-tr">106. Kureyş Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/107_Maun.mp3"><span class="surah-tr">107. Mâûn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/108_Kevser.mp3"><span class="surah-tr">108. Kevser Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/109_Kafirun.mp3"><span class="surah-tr">109. Kâfirûn Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/110_Nasr.mp3"><span class="surah-tr">110. Nasr Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/111_Tebbet.mp3"><span class="surah-tr">111. Tebbet Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/112_ihlas.mp3"><span class="surah-tr">112. İhlâs Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/113_Felak.mp3"><span class="surah-tr">113. Felak Suresi</span></button>
+                    <button class="surah-btn" data-audio="https://dosya.erkammedya.com/ILAMTV/dersler/sureler/114_Nas.mp3"><span class="surah-tr">114. Nâs Suresi</span></button>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <style>
+    /* 1. GENEL */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; color: green; line-height: 1.5; }
+    .app-container { max-width: 1440px; margin: 0 auto; padding: 14px 16px; }
+
+    /* 2. İKİ SÜTUNLU DÜZEN: sol (bilgi + Arapça) / sağ (sûre ızgarası) */
+    .main-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); gap: 16px; align-items: start; }
+    .left-column { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; height: calc(100vh - 26px); min-height: 0; min-width: 0; }
+    .player-section { flex: 0 0 auto; min-width: 0; }
+
+    .info-progress-box {
+        min-width: 0;
+        display: flex; flex-direction: column; justify-content: center;
+        gap: 11px; padding: 14px 16px 12px;
+        border: 1px solid #a1a1a1; border-radius: 16px;
+        background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 50%, #f0fdf4 100%);
+        box-shadow: 0 8px 24px rgba(30, 67, 48, 0.07);
+    }
+    .track-info { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+    .panel-eyebrow { display: inline-block; color: red; font: 600 1rem 'Inter', sans-serif; letter-spacing: 1.8px; }
+    #surah-display { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 600; color: #214c39; letter-spacing: 0.1px; line-height: 1.35; }
+    @keyframes blinkAnimation { 0% { opacity: 1; } 50% { opacity: 0.25; } 100% { opacity: 1; } }
+    .tilavet-notice { font-size: 0.9rem; font-weight: 700; color: #b45335; background: #fff4ed; border: 1px solid #f4d7c8; border-radius: 7px; padding: 5px 9px; animation: blinkAnimation 1.2s infinite; }
+
+    /* Arapça panel: sabit yükseklik yerine sol sütunun kalan yüksekliğini doldurur */
+    .arabic-ticker-container {
+        flex: 1 1 auto; min-height: 180px; min-width: 0; width: 100%;
+        overflow-y: auto; overflow-x: hidden;
+        background: linear-gradient(160deg, #fffefa 0%, #fbf8ef 100%);
+        border: 1px solid #a1a1a1; border-radius: 16px;
+        padding: 12px 18px 14px;
+        box-shadow: 0 8px 24px rgba(75, 58, 24, 0.06);
+        scrollbar-width: thin; scrollbar-color: #c6a45b #f5f1e6;
+    }
+    .tracker-panel-heading { display: flex; align-items: center; justify-content: center; gap: 9px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid #a1a1a1; }
+    .tracker-live-dot { width: 8px; height: 8px; border-radius: 50%; background: green; box-shadow: 0 0 0 3px rgba(197, 161, 91, 0.13); }
+    .arabic-ticker { width: 100%; direction: rtl; color: #244b3b; font-family: 'Amiri', serif; }
+    .word-tracker-placeholder { text-align: center; color: #718078; font-family: 'Inter', sans-serif; font-size: 0.9rem; padding: 24px 8px; }
+    .tracker-ayah { direction: rtl; display: block; padding: 6px 5px 8px; border-bottom: 1px solid #b45335; text-align: right; line-height: 2.2; }
+    .tracker-ayah:last-child { border-bottom: 0; }
+    .tracker-words { display: inline; font-size: 1.48rem; font-weight: 700; line-height: 2.1; }
+    .tracker-word { display: inline; border-radius: 6px; padding: 1px 2px; transition: color .12s ease, background-color .12s ease, box-shadow .12s ease; }
+    .tracker-word.active { color: #76500d; background: #fff0c7; box-shadow: inset 0 -2px 0 #dfbd70; }
+    .tracker-ayah-number { display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; width: 25px; height: 25px; margin: 0 5px; border: 1px solid #d9c58f; border-radius: 50%; color: #8b6a25; background: #fbf7eb; font: 600 0.68rem 'Inter', sans-serif; }
+
+    .timing-disclaimer { color: #879087; font-size: 0.68rem; line-height: 1.45; text-align: center; }
+    .progress-area { width: 100%; display: flex; align-items: center; gap: 10px; }
+    #current-time, #remaining-time { font-size: 0.78rem; font-variant-numeric: tabular-nums; color: green; min-width: 43px; text-align: center; }
+    #progress-bar { flex: 1; -webkit-appearance: none; appearance: none; height: 5px; background: #d4dfd6; border-radius: 5px; outline: none; cursor: pointer; }
+    #progress-bar::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: green; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); cursor: pointer; }
+    #progress-bar::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #b9954e; border: 2px solid #fff; cursor: pointer; }
+    #progress-bar:disabled { cursor: not-allowed; opacity: 0.5; }
+
+    .controls-wrapper { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 1px solid #e0e9e1; border-radius: 12px; background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 50%, #f0fdf4 100%); width: 100%; }
+    .control-btn { width: 30px; height: 26px; border: 1px solid green; border-radius: 10px; background: linear-gradient(0deg, #f0fdf4 0%, #dcfce7 50%, #f0fdf4 100%); color: green; font-size: 1.0rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; flex: 1; }
+    .control-btn:hover:not(:disabled) { background: #edf4ee; border-color: #9ab39f; transform: translateY(-2px); }
+    .control-btn.primary-control { background: green; border-color: #315d43; color: #fff; }
+    .control-btn.primary-control:hover:not(:disabled) { background: #244b35; color: #fff; }
+    .control-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .control-btn:focus-visible, .surah-btn:focus-visible { outline: 3px solid #c6a45b; outline-offset: 3px; }
+
+    /* 3. SAĞ SÜTUN: 114 SÛRE IZGARA — yarıya inmiş dikey boşluklar, 3'lü sıralama */
+    .surah-list-section { padding-top: 2px; min-width: 0; }
+    .surah-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-items: stretch; }
+
+    .surah-btn {
+        width: 100%; min-height: 36px; height: auto;
+        background: linear-gradient(180deg, #e3f2fd 0%, #fafcff 50%, #e3f2fd 100%);
+        border: 2px solid #e6e8e6; border-radius: 8px;
+        padding: 4px 6px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); transition: all 0.2s ease;
+    }
+    .surah-btn:hover { border-color: green; background-color: #f0f9ff; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(2, 132, 199, 0.12); }
+    .surah-tr { font-size: 0.82rem; font-weight: 600; color: green; text-align: center; line-height: 1.25; overflow-wrap: break-word; }
+    .surah-btn.active { background-color: #0284c7; border-color: green; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3); }
+    .surah-btn.active .surah-tr { color: red; }
+
+    /* 4. RESPONSIVE */
+    @media (max-width: 1100px) { .surah-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+        /* Dar ekranda da 2 sütun korunur; sadece oranlar daraltılır */
+        .main-layout { grid-template-columns: minmax(0, 1.25fr) minmax(230px, 1fr); gap: 10px; }
+        .info-progress-box { padding: 12px 12px 10px; gap: 9px; }
+        .arabic-ticker-container { padding: 11px 12px; }
+        .surah-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+        .surah-tr { font-size: 0.76rem; }
+    }
+    @media (max-width: 640px) {
+        .main-layout { grid-template-columns: 1fr; gap: 12px; }
+        .left-column { position: relative; top: auto; height: auto; }
+        .arabic-ticker-container { flex: none; height: 320px; max-height: 320px; padding: 11px 14px; }
+    }
+    @media (max-width: 640px) {
+        .app-container { padding: 12px; }
+        .info-progress-box { padding: 12px 12px 10px; }
+        .controls-wrapper { gap: 7px; padding: 7px; }
+        .control-btn { height: 36px; }
+        .arabic-ticker-container { height: 300px; max-height: 300px; padding: 11px 12px; }
+        .tracker-words { font-size: 1.28rem; }
+        .tracker-ayah { line-height: 2.05; }
+        .surah-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .surah-tr { font-size: 0.78rem; }
+    }
+    @media (max-width: 420px) {
+        .surah-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    </style>
+
+    <script>
+    const API_ROOT = "https://api-staging.mp3quran.net/v4";
+    const RECITATION = "mahmoud-husary/r1";
+    const audioPlayer = document.getElementById("audio-player");
+    const surahDisplay = document.getElementById("surah-display");
+    const tilavetDisplay = document.getElementById("tilavet-display");
+    const arabicTicker = document.getElementById("arabic-ticker");
+    const trackerContainer = document.getElementById("word-tracker-container");
+    const progressBar = document.getElementById("progress-bar");
+    const currentTimeEl = document.getElementById("current-time");
+    const remainingTimeEl = document.getElementById("remaining-time");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnPlay = document.getElementById("btn-play");
+    const btnPause = document.getElementById("btn-pause");
+    const btnStop = document.getElementById("btn-stop");
+    const btnNext = document.getElementById("btn-next");
+    const buttons = Array.from(document.querySelectorAll(".surah-btn"));
+
+    let currentIndex = -1;
+    let wordEntries = [];
+    let wordNodes = new Map();
+    let activeWordKey = null;
+    let requestVersion = 0;
+    let currentTimingAvailable = false;
+
+    const tilavetSecdesiMap = {
+        "007_Araf.mp3": "206", "013_Rad.mp3": "15", "016_Nahl.mp3": "49",
+        "017_isra.mp3": "107", "019_Meryem.mp3": "58", "022_Hac.mp3": "18",
+        "025_Furkan.mp3": "60", "027_Neml.mp3": "25", "032_Secde.mp3": "15",
+        "038_Sad.mp3": "24", "041_Fuss%C4%B1let.mp3": "37", "053_Necm.mp3": "62",
+        "084_insikak.mp3": "21", "096_Alak.mp3": "19"
+    };
+
+    async function getJSON(url) {
+        const response = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error(`Sunucu yanıtı: HTTP ${response.status}`);
+        return response.json();
+    }
+
+    function getAudioUrl(response) {
+        const data = response?.data || {};
+        return data.files?.original?.url || data.files?.high?.url ||
+               data.files?.medium?.url || data.audio_url || data.audioUrl || data.url || null;
+    }
+
+    function parseWordTimings(response) {
+        const rows = response?.data?.words || response?.words || [];
+        return rows.map((row, index) => ({
+            ayah: Number(row[0]), position: Number(row[1]),
+            start: Number(row[2]), end: Number(row[3]), occurrence: Number(row[4] || 1), index
+        })).filter(item => Number.isFinite(item.start) && Number.isFinite(item.end) && item.end > item.start)
+          .sort((a, b) => a.start - b.start);
+    }
+
+    function parseTimingText(response) {
+        const rows = response?.data?.text?.ayahs || response?.text?.ayahs || [];
+        return rows.map(row => ({
+            ayah: Number(row[0]),
+            words: (row[1] || []).map(pair => ({ position: Number(pair[0]), text: String(pair[1]) }))
+        }));
+    }
+
+    async function fetchFallbackText(surahNumber) {
+        const response = await getJSON(`https://api.alquran.cloud/v1/surah/${surahNumber}`);
+        if (response?.code !== 200 || !response?.data?.ayahs) throw new Error("Arapça sûre metni alınamadı.");
+        return response.data.ayahs.map(ayah => ({
+            ayah: Number(ayah.numberInSurah),
+            words: String(ayah.text).trim().split(/\s+/).map((text, index) => ({ position: index + 1, text }))
+        }));
+    }
+
+    function renderSurahText(rows) {
+        wordNodes.clear();
+        arabicTicker.replaceChildren();
+        if (!rows.length) {
+            showTrackerMessage("Bu sûre için Arapça metin bulunamadı.");
+            return;
+        }
+        rows.forEach(row => {
+            const ayah = document.createElement("div");
+            ayah.className = "tracker-ayah";
+            ayah.dataset.ayah = String(row.ayah);
+            const wordsLine = document.createElement("span");
+            wordsLine.className = "tracker-words";
+            row.words.forEach(word => {
+                const span = document.createElement("span");
+                span.className = "tracker-word";
+                span.textContent = word.text;
+                span.dataset.key = `${row.ayah}:${word.position}`;
+                wordsLine.appendChild(span);
+                wordsLine.appendChild(document.createTextNode(" "));
+                wordNodes.set(span.dataset.key, span);
+            });
+            const number = document.createElement("span");
+            number.className = "tracker-ayah-number";
+            number.textContent = String(row.ayah);
+            ayah.append(wordsLine, number);
+            arabicTicker.appendChild(ayah);
+        });
+    }
+
+    function showTrackerMessage(message) {
+        arabicTicker.replaceChildren();
+        const placeholder = document.createElement("div");
+        placeholder.className = "word-tracker-placeholder";
+        placeholder.textContent = message;
+        arabicTicker.appendChild(placeholder);
+    }
+
+    function clearActiveWord() {
+        if (activeWordKey && wordNodes.has(activeWordKey)) {
+            wordNodes.get(activeWordKey).classList.remove("active");
+        }
+        activeWordKey = null;
+    }
+
+    function findWordAt(timeMs) {
+        let low = 0, high = wordEntries.length - 1;
+        while (low <= high) {
+            const mid = (low + high) >> 1;
+            const entry = wordEntries[mid];
+            if (timeMs < entry.start) high = mid - 1;
+            else if (timeMs >= entry.end) low = mid + 1;
+            else return entry;
+        }
+        return null;
+    }
+
+    function syncWordToAudio() {
+        if (!currentTimingAvailable || !wordEntries.length) return;
+        const entry = findWordAt(audioPlayer.currentTime * 1000);
+        const key = entry ? `${entry.ayah}:${entry.position}` : null;
+        if (key === activeWordKey) return;
+        clearActiveWord();
+        if (!key || !wordNodes.has(key)) return;
+        activeWordKey = key;
+        const node = wordNodes.get(key);
+        node.classList.add("active");
+        const ayahBlock = node.closest(".tracker-ayah");
+        if (ayahBlock) {
+            const area = trackerContainer.getBoundingClientRect();
+            const rect = ayahBlock.getBoundingClientRect();
+            if (rect.top < area.top + 12 || rect.bottom > area.bottom - 12) {
+                ayahBlock.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        }
+    }
+
+    function resetTracker() {
+        wordEntries = [];
+        currentTimingAvailable = false;
+        clearActiveWord();
+        showTrackerMessage("Arapça metin ve kelime zamanlamaları yükleniyor…");
+    }
+
+    async function loadSurah(surahNumber, button) {
+        const thisRequest = ++requestVersion;
+        resetTracker();
+        const trName = button.querySelector(".surah-tr").textContent.trim();
+        surahDisplay.textContent = trName;
+        const audioUrl = button.getAttribute("data-audio");
+        const fileName = audioUrl ? audioUrl.split("/").pop() : "";
+        if (tilavetSecdesiMap[fileName]) {
+            tilavetDisplay.textContent = `Bu surenin ${tilavetSecdesiMap[fileName]} no'lu ayetinde tilâvet secdesi var`;
+            tilavetDisplay.style.display = "block";
+        } else {
+            tilavetDisplay.textContent = "";
+            tilavetDisplay.style.display = "none";
+        }
+
+        buttons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        enableControls();
+        audioPlayer.pause();
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
+        progressBar.value = 0;
+        currentTimeEl.textContent = "00:00";
+        remainingTimeEl.textContent = "-00:00";
+
+        try {
+            const audioResponse = await getJSON(`${API_ROOT}/recitations/${RECITATION}/surahs/${surahNumber}`);
+            if (thisRequest !== requestVersion) return;
+            const audioUrlFromApi = getAudioUrl(audioResponse);
+            if (!audioUrlFromApi) throw new Error("Bu sûre için seçilen okuyucunun ses dosyası bulunamadı.");
+
+            audioPlayer.src = audioUrlFromApi;
+            audioPlayer.load();
+
+            try {
+                const timingResponse = await getJSON(`${API_ROOT}/recitations/${RECITATION}/surahs/${surahNumber}/word-timings?include=text`);
+                if (thisRequest !== requestVersion) return;
+                wordEntries = parseWordTimings(timingResponse);
+                const textRows = parseTimingText(timingResponse);
+                if (!wordEntries.length || !textRows.length) throw new Error("Bu sûre için kelime zamanlaması henüz sunulmuyor.");
+                renderSurahText(textRows);
+                currentTimingAvailable = true;
+                syncWordToAudio();
+            } catch (timingError) {
+                if (thisRequest !== requestVersion) return;
+                console.warn(`Sûre ${surahNumber} kelime zamanlaması:`, timingError);
+                wordEntries = [];
+                currentTimingAvailable = false;
+                try {
+                    const fallbackRows = await fetchFallbackText(surahNumber);
+                    if (thisRequest !== requestVersion) return;
+                    renderSurahText(fallbackRows);
+                    const notice = document.createElement("div");
+                    notice.className = "word-tracker-placeholder";
+                    notice.textContent = "Bu sûre için kelime zamanlaması bulunamadı. Arapça metin görüntüleniyor; bu kayıtta canlı kelime vurgusu kullanılamıyor.";
+                    arabicTicker.prepend(notice);
+                } catch (textError) {
+                    showTrackerMessage("Kelime zamanlaması bulunamadı; Arapça metin de yüklenemedi.");
+                }
+            }
+
+            if (thisRequest !== requestVersion) return;
+            audioPlayer.play().catch(error => console.warn("Ses otomatik başlatılamadı:", error));
+        } catch (error) {
+            if (thisRequest !== requestVersion) return;
+            console.error("Sûre yükleme hatası:", error);
+            showTrackerMessage(`Sûre yüklenemedi: ${error.message}`);
+        }
+    }
+
+    function enableControls() {
+        progressBar.disabled = false;
+        btnPrev.disabled = false;
+        btnPlay.disabled = false;
+        btnPause.disabled = false;
+        btnStop.disabled = false;
+        btnNext.disabled = false;
+    }
+
+    buttons.forEach((button, index) => {
+        button.addEventListener("click", () => {
+            currentIndex = index;
+            loadSurah(index + 1, button);
+        });
+    });
+
+    btnPlay.addEventListener("click", () => {
+        if (currentIndex !== -1) audioPlayer.play().catch(error => console.warn("Ses oynatılamadı:", error));
+    });
+    btnPause.addEventListener("click", () => audioPlayer.pause());
+    btnStop.addEventListener("click", () => {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+        syncWordToAudio();
+        progressBar.value = 0;
+        tilavetDisplay.style.display = "none";
+    });
+    btnPrev.addEventListener("click", () => buttons[(currentIndex - 1 + buttons.length) % buttons.length]?.click());
+    btnNext.addEventListener("click", () => buttons[(currentIndex + 1) % buttons.length]?.click());
+
+    audioPlayer.addEventListener("timeupdate", () => {
+        const current = audioPlayer.currentTime;
+        const duration = audioPlayer.duration;
+        syncWordToAudio();
+        if (Number.isFinite(duration) && duration > 0) {
+            progressBar.value = (current / duration) * 100;
+            currentTimeEl.textContent = formatTime(current);
+            remainingTimeEl.textContent = `-${formatTime(duration - current)}`;
+        }
+    });
+    audioPlayer.addEventListener("seeking", syncWordToAudio);
+    audioPlayer.addEventListener("seeked", syncWordToAudio);
+    audioPlayer.addEventListener("loadedmetadata", () => {
+        progressBar.value = 0;
+        currentTimeEl.textContent = "00:00";
+        remainingTimeEl.textContent = `-${formatTime(audioPlayer.duration)}`;
+    });
+    audioPlayer.addEventListener("ended", () => {
+        clearActiveWord();
+    });
+    progressBar.addEventListener("input", () => {
+        const duration = audioPlayer.duration;
+        if (Number.isFinite(duration) && duration > 0) {
+            audioPlayer.currentTime = (Number(progressBar.value) / 100) * duration;
+            syncWordToAudio();
+        }
+    });
+
+    function formatTime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+        const mm = String(minutes).padStart(2, "0");
+        const ss = String(secs).padStart(2, "0");
+        return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#231710">
+  <title>XenConsept</title>
+
+  <!-- Favicon: Font Awesome Free 5.15.4 "code" glifi (Icons: CC BY 4.0 — fontawesome.com/license/free) -->
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEuElEQVR4nLxXa0wcVRT+7swsixBgwVotlUqkvooIW7QuFFsQsdGqkJhI1RT8YdpGTeMjpEYTsVX/+GrSqq1G+6OP6A9jJPRFKtBCbaFiWBtLWpFaH22VmrJAoexj5vbO3Zm7swOkbMNyf+zZ755zv/PNuefenVVgGQXZLldQk16RQDyUQQLMppSCEILxFswCU/T3M+slROqQpdBG7xmfz8xJzC95N6c/ohHyJZvIpNyhuyj3TSdmcs5Rqj3f88/APiEgNytjGRO6P6zYVB5vSx/VRZC8eWnpqiafYDrmmFojw8R2Oy3+c0AoTwmppJY55oQ3xNhDsUFWTKfbnwkoNYrGGo4IgcaezRBmYjwKNOoxlZll0htmJjCzHvn6lMSNFNEjFpw19wa0tjWhfEkBRoaH0Nv395TXM+uSqCjLtdmnn1oO2eHEHflFqFv3cszrFWoAvTiaxTlVvPiBxeLJjv/SjVj5RAU0m7KpYEWWMC8nVwjYs6cZsfJJVqAZjWIPqq1y44sNVUhPS4zyP1n1ECTFwb8H/aPYe+AIZrmS8fn6StSwNZqNZyJ+iU9SHcCY1PgxCWOK1SsW4bHSO5GRloQ3VpVCUYjwL3u4TDz96ZPH4UxQ8OaapTz2ibK7sKb6Ps43OT+vALE1RhjLEsFrz5Wgomi+SOIbvswXm/G5+W7ha2lph8ZYLw6OirmK4tvwam0JJOPmobYKULMH9JbQK2GSK4qMdauWoNh9SyRBZx/e+awVgaDK4++5ez6SUmcZzBq+/nYf/AEVG1hMS+dpsa6kMBuvry6FLBPBb80niSei4RvKwZKvf6kc9y6YK0i2N3Rj044OqBoEyTPs+Jnj//Nn0H/Bx316zKYdR7Gr0Sv8hQsy8dYLD8LBmtaez6iAqSxsVU2Dddj9ul3k8Qh/17Gfxvntg9DxPLwH7JN+VuL6T5rRdeKsWFxb6cbamiJ993hcSmoSbsqK9MZ3DU2R88/2e+1KD559vCAikHHVf9rMua35ou4Bqw2GNLy7pRXtP/8pSMrvz0H9i3oZCWqqWfkJP8Hwjw7h4OFuvi7BIeNtFqPHmuNQ1x94b+tB3jv2PKICmkURDBtiHf3+V21oPtonyHKyMuB0OlBevlTMnerxivUJCTJuZTHmaDrSiw+2tSPIGsPOH10BaruhaKRMH28/jL1tpzDAjlfdR00YvDSG23PzRZIfDhwS8UOX/Kj7cD8G2XH9vrkHm3d28EabjJ/3RmZ6Ev/OX5MQ+dm2Y6dT5sdseUUxNm/dEs7Ojt/CwhL4fCNR8fpWBIz9nozPxFLkhrLfiNF4zB/iuKqyQjz9+b96McCS2+N1oVfjM7HCy2Fom4p1LywUAjo7OhDreruVrA1htVE3lmW+saERF872seqHsPOb3Yh1vd1PZqde9y+DN078Nht3/J9ENeqlxg+EVdnMYOpl/8Lgneg6ngnLPrzElZiYLTuo/i7lIva34/hin6oQtzwWCvmSnPJvzF1NbVsUT0wkumJgyN8p6/hyQD2ZqCjHWEwZK04KMY5IfCz7S0ZRfXEksFvPLZuixoLq785kdRtUOcCgnxKSwsqVPNE/u9gt6Wfl/5Hx7UJCYKVvWP3VzHsFAAD//yoghsMAAAAGSURBVAMAcKnfK6HojY0AAAAASUVORK5CYII=" sizes="32x32" type="image/png">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmIxYzExIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTAwYTA2Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTMiIGZpbGw9InVybCgjYikiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5LjYgMTQuMikgc2NhbGUoLjA3KSI+PHBhdGggZmlsbD0iI2NmYTg2OCIgZD0iTTI3OC45IDUxMS41bC02MS0xNy43Yy02LjQtMS44LTEwLTguNS04LjItMTQuOUwzNDYuMiA4LjdjMS44LTYuNCA4LjUtMTAgMTQuOS04LjJsNjEgMTcuN2M2LjQgMS44IDEwIDguNSA4LjIgMTQuOUwyOTMuOCA1MDMuM2MtMS45IDYuNC04LjUgMTAuMS0xNC45IDguMnptLTExNC0xMTIuMmw0My41LTQ2LjRjNC42LTQuOSA0LjMtMTIuNy0uOC0xNy4yTDExNyAyNTZsOTAuNi03OS43YzUuMS00LjUgNS41LTEyLjMuOC0xNy4ybC00My41LTQ2LjRjLTQuNS00LjgtMTIuMS01LjEtMTctLjVMMy44IDI0Ny4yYy01LjEgNC43LTUuMSAxMi44IDAgMTcuNWwxNDQuMSAxMzUuMWM0LjkgNC42IDEyLjUgNC40IDE3LS41em0zMjcuMi42bDE0NC4xLTEzNS4xYzUuMS00LjcgNS4xLTEyLjggMC0xNy41TDQ5Mi4xIDExMi4xYy00LjgtNC41LTEyLjQtNC4zLTE3IC41TDQzMS42IDE1OWMtNC42IDQuOS00LjMgMTIuNy44IDE3LjJMNTIzIDI1NmwtOTAuNiA3OS43Yy01LjEgNC41LTUuNSAxMi4zLS44IDE3LjJsNDMuNSA0Ni40YzQuNSA0LjkgMTIuMSA1LjEgMTcgLjZ6Ii8+PHBhdGggZmlsbD0iI2Y3ZWVkYiIgZD0iTTI3OC45IDUxMS41bC02MS0xNy43Yy02LjQtMS44LTEwLTguNS04LjItMTQuOUwzNDYuMiA4LjdjMS44LTYuNCA4LjUtMTAgMTQuOS04LjJsNjEgMTcuN2M2LjQgMS44IDEwIDguNSA4LjIgMTQuOUwyOTMuOCA1MDMuM2MtMS45IDYuNC04LjUgMTAuMS0xNC45IDguMnoiLz48L2c+PC9zdmc+" type="image/svg+xml">
+
+  <style>
+    :root {
+      --ink: #24364b;
+
+      --header-bg-base: #231710;
+      --header-bg-deep: #120b07;
+      --header-lamp-glow: rgba(212, 163, 89, .22);
+      --header-border: rgba(214, 174, 102, .26);
+      --header-shadow: 0 10px 28px rgba(14, 9, 5, .22);
+      --header-eyebrow: #cfa868;
+      --header-title: #f4ead5;
+      --header-subtitle: #cbb998;
+
+      --footer-lamp-glow: rgba(212, 163, 89, .16);
+      --footer-shadow: 0 -10px 28px rgba(14, 9, 5, .2);
+      --footer-text: #cbb998;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background-color: #e6edf5;
+      background-image: radial-gradient(ellipse at 50% 20%, #f7f9fc 0%, #edf2f8 52%, #e6edf5 100%);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .site-header {
+      position: relative;
+      z-index: 20;
+      padding: 34px 20px 30px;
+      text-align: center;
+      overflow: hidden;
+      background-color: var(--header-bg-base);
+      background-image:
+        radial-gradient(ellipse 65% 85% at 50% 15%, var(--header-lamp-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, var(--header-bg-base) 25%, var(--header-bg-deep) 100%);
+      border-bottom: 1px solid var(--header-border);
+      box-shadow: var(--header-shadow);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--header-eyebrow);
+      font: 600 11px/1.4 Arial, sans-serif;
+      letter-spacing: 3.2px;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      color: var(--header-title);
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+    }
+    .header-subtitle {
+      margin: 9px 0 0;
+      color: var(--header-subtitle);
+      font: 14px/1.5 Arial, sans-serif;
+      letter-spacing: .5px;
+    }
+
+    main {
+      position: relative;
+      width: 1120px;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 50px 22px;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .section-heading {
+      margin: 0 0 28px;
+      text-align: center;
+      color: #647991;
+      font: 600 12px/1.4 Arial, sans-serif;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    /* Koleksiyon gruplarını ayıran ince çizgi: header ile aynı görünüm */
+    .collection-divider {
+      width: 70vw;
+      height: 4px;
+      margin: 46px 0 30px;
+      margin-left: 50%;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background-color: var(--header-bg-base);
+      background-image:
+        radial-gradient(ellipse 65% 85% at 50% 15%, var(--header-lamp-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, var(--header-bg-base) 25%, var(--header-bg-deep) 100%);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, .38),
+        0 4px 10px -2px rgba(18, 28, 42, .22),
+        inset 0 1px 0 rgba(214, 174, 102, .28),
+        inset 0 -1px 0 rgba(0, 0, 0, .5);
+    }
+
+    /* Eşit boyda kitaplar; çoğaldıkça satırlar sarar ve her satır ortalanır */
+    .books {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 34px 20px;
+    }
+
+    /* Sırt: yuvarlak cilt, deri doku, kabartma bantlar ve altın yaldız */
+    .book {
+      --spine-dark: #081d18;
+      --spine-mid: #14463a;
+      --spine-light: rgba(58, 138, 114, .55);
+
+      position: relative;
+      display: block;
+      width: 120px;
+      height: 390px;
+      flex: 0 0 auto;
+      overflow: hidden;
+      color: #f7f4e9;
+      text-decoration: none;
+      border-radius: 5px 11px 11px 5px;
+      background-color: var(--spine-mid);
+      background-image:
+        linear-gradient(90deg,
+          rgba(0, 0, 0, .62) 0%,
+          rgba(0, 0, 0, .34) 3%,
+          rgba(0, 0, 0, .10) 9%,
+          rgba(0, 0, 0, .02) 18%,
+          var(--spine-light) 33%,
+          rgba(0, 0, 0, .04) 55%,
+          rgba(0, 0, 0, .10) 64%,
+          rgba(0, 0, 0, .30) 83%,
+          rgba(0, 0, 0, .56) 96%,
+          rgba(255, 255, 255, .14) 100%),
+        radial-gradient(85% 42% at 32% -8%, rgba(255, 236, 200, .18), transparent 72%),
+        linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, .08) 78%, rgba(0, 0, 0, .24) 100%);
+      box-shadow:
+        0 20px 34px -14px rgba(18, 28, 42, .55),
+        0 4px 10px rgba(18, 28, 42, .22),
+        inset -1px 0 0 rgba(255, 255, 255, .18),
+        inset 1px 0 0 rgba(0, 0, 0, .45);
+      transition: transform .35s ease, box-shadow .35s ease, filter .35s ease;
+    }
+    /* Deri dokusu */
+    .book::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: .22;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+    }
+
+    .book:hover,
+    .book:focus-visible {
+      transform: translateY(-9px);
+      box-shadow:
+        0 30px 44px -16px rgba(18, 28, 42, .6),
+        0 6px 12px rgba(18, 28, 42, .26),
+        inset -1px 0 0 rgba(255, 255, 255, .22),
+        inset 1px 0 0 rgba(0, 0, 0, .45);
+      filter: brightness(1.07);
+      outline: none;
+    }
+
+    .book-inner {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) 34px minmax(0, 1fr);
+      padding: 18px 6px;
+    }
+
+    /* Baş ve ayakta birer adet kabartma bant */
+    .book-inner::before,
+    .book-inner::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 9px;
+      pointer-events: none;
+      border-radius: 2px;
+      background-image:
+        linear-gradient(180deg,
+          rgba(0, 0, 0, .46) 0%,
+          rgba(0, 0, 0, .10) 16%,
+          rgba(255, 255, 255, .13) 44%,
+          rgba(255, 255, 255, .03) 60%,
+          rgba(0, 0, 0, .20) 82%,
+          rgba(0, 0, 0, .52) 100%),
+        linear-gradient(90deg, rgba(0, 0, 0, .42), transparent 8%, transparent 92%, rgba(0, 0, 0, .42));
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, .38),
+        0 -1px 1px rgba(255, 255, 255, .07);
+    }
+    .book-inner::before { top: 5px; }
+    .book-inner::after { bottom: 5px; }
+
+    .book-panel {
+      position: relative;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 7px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .24), rgba(0, 0, 0, .05) 55%, rgba(0, 0, 0, .18));
+      box-shadow:
+        inset 0 0 0 1px rgba(217, 184, 119, .45),
+        inset 0 0 0 3px rgba(0, 0, 0, .16),
+        inset 0 0 0 4px rgba(217, 184, 119, .18);
+    }
+
+    .book-title,
+    .book-description {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      word-break: break-word;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 1px;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      background-image: linear-gradient(180deg, #f9edc8 0%, #e3c489 32%, #b58c45 55%, #f2ddb0 76%, #c9a469 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)) drop-shadow(0 0 1px rgba(0, 0, 0, .35));
+    }
+    @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+      .book-title,
+      .book-description {
+        color: #ecd6a4;
+        background-image: none;
+        filter: none;
+      }
+    }
+    .volume {
+      position: relative;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f0dcae;
+      font: 600 10px/1 Arial, sans-serif;
+      letter-spacing: 2.2px;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, .8), 0 0 6px rgba(217, 184, 119, .25);
+      border: 1px solid rgba(217, 184, 119, .30);
+      border-radius: 2px;
+      background-color: transparent;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+        linear-gradient(180deg,
+          rgba(255, 255, 255, .22) 0%,
+          rgba(255, 255, 255, .04) 34%,
+          rgba(0, 0, 0, .26) 72%,
+          rgba(0, 0, 0, .52) 100%);
+      background-size: 120px 120px, 100% 100%;
+      background-blend-mode: soft-light, normal;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .16),
+        inset 0 -1px 0 rgba(0, 0, 0, .55),
+        inset 0 0 0 1px rgba(0, 0, 0, .22),
+        0 1px 2px rgba(0, 0, 0, .35);
+    }
+
+    /* Cilt alanının üst ve altında birer kabartma */
+    .volume::before,
+    .volume::after {
+      content: "";
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      height: 5px;
+      pointer-events: none;
+      background-image: linear-gradient(180deg,
+        rgba(0, 0, 0, .40) 0%,
+        rgba(0, 0, 0, .06) 20%,
+        rgba(255, 255, 255, .16) 48%,
+        rgba(0, 0, 0, .18) 80%,
+        rgba(0, 0, 0, .46) 100%);
+    }
+    .volume::before { top: 1px; }
+    .volume::after { bottom: 1px; }
+
+    /* Sırt renkleri (yeni kitap eklerken sınıf verin) */
+    .book--green  { --spine-dark: #06170f; --spine-mid: #14463a; --spine-light: rgba(58, 138, 114, .55); }
+    .book--blue   { --spine-dark: #0a1726; --spine-mid: #223c58; --spine-light: rgba(80, 134, 175, .55); }
+    .book--brown  { --spine-dark: #26140f; --spine-mid: #4f2c25; --spine-light: rgba(168, 110, 90, .52); }
+    .book--gold   { --spine-dark: #33240a; --spine-mid: #6a4e0e; --spine-light: rgba(208, 162, 62, .5); }
+    .book--violet { --spine-dark: #1b1326; --spine-mid: #3a2b4a; --spine-light: rgba(128, 101, 158, .55); }
+    .book--wine   { --spine-dark: #2a0d16; --spine-mid: #6b2233; --spine-light: rgba(196, 82, 104, .52); }
+    .book--steel  { --spine-dark: #0c1a22; --spine-mid: #24424f; --spine-light: rgba(110, 158, 172, .5); }
+
+    .book-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .book-stage-backdrop {
+      position: absolute;
+      inset: 10px;
+      border-radius: 16px;
+      background: rgba(36, 54, 75, .28);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    .book-layer {
+      position: absolute;
+      inset: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid rgba(36, 54, 75, .22);
+      box-shadow: 0 24px 55px rgba(24, 42, 60, .28);
+      transform-origin: left center;
+      transform: perspective(1400px) rotateY(-68deg) scale(.92);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        transform .52s cubic-bezier(.22, .8, .24, 1),
+        opacity .38s ease,
+        visibility 0s linear .52s;
+    }
+    .book-stage.is-open .book-stage-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .book-stage.is-open .book-layer {
+      transform: perspective(1400px) rotateY(0deg) scale(1);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition:
+        transform .52s cubic-bezier(.22, .8, .24, 1),
+        opacity .38s ease,
+        visibility 0s;
+    }
+
+    .book-layer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(120deg, #e3eef9 0%, #cfdfef 100%);
+      border-bottom: 1px solid rgba(36, 54, 75, .14);
+      font-family: Arial, sans-serif;
+    }
+    .book-layer-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: .4px;
+    }
+    .book-layer-close {
+      padding: 6px 12px;
+      border: 1px solid rgba(36, 54, 75, .22);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: 600 12px/1.4 Arial, sans-serif;
+      cursor: pointer;
+      transition: background-color .2s ease, transform .2s ease;
+    }
+    .book-layer-close:hover {
+      background: #edf4fb;
+      transform: translateY(-1px);
+    }
+    .book-layer-frame {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+      border: 0;
+      background: #f0f4f8;
+    }
+
+    .site-footer {
+      position: relative;
+      z-index: 20;
+      padding: 18px 20px;
+      text-align: center;
+      overflow: hidden;
+      background-color: var(--header-bg-base);
+      background-image:
+        radial-gradient(ellipse 65% 85% at 50% 85%, var(--footer-lamp-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, var(--header-bg-base) 25%, var(--header-bg-deep) 100%);
+      border-top: 1px solid var(--header-border);
+      box-shadow: var(--footer-shadow);
+      color: var(--footer-text);
+      font: 12px/1.5 Arial, sans-serif;
+      letter-spacing: .5px;
+    }
+    .site-footer p { margin: 0; }
+
+    @media (max-width: 700px) {
+      main { padding: 34px 0 42px; }
+      .section-heading { margin: 0 20px 22px; }
+      .collection-divider { margin: 34px 0 24px; margin-left: 50%; }
+      .books {
+        padding: 0 18px;
+        gap: 30px 18px;
+      }
+      .book {
+        width: 120px;
+        height: 330px;
+      }
+      .site-header { padding: 25px 16px 22px; }
+      .book-stage-backdrop { inset: 8px; }
+      .book-layer { inset: 10px; border-radius: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <p class="eyebrow">Dijital çalışma alanı</p>
+    <h1>XenConsept</h1>
+    <p class="header-subtitle">Çalışma alanınızı seçin</p>
+  </header>
+
+  <main>
+    <h2 class="section-heading">Koleksiyon</h2>
+
+    <nav class="books" aria-label="Çalışma alanları">
+      <a class="book book--green" href="index1.html" data-layer-title="Kur'ân-ı Kerim · 30 Cüz Tilâvet" aria-label="30 Cüz Tilâvet çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">30 Cüz Tilâvet</span></span>
+          <span class="volume">Cilt 01</span>
+          <span class="book-panel"><span class="book-description">Kur'ân-ı Kerim</span></span>
+        </span>
+      </a>
+      <a class="book book--blue" href="index2.html" data-layer-title="Kur'ân-ı Kerim · Sûre Tilâveti" aria-label="114 Sûre Tilâvet çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">114 Sûre Tilâvet</span></span>
+          <span class="volume">Cilt 02</span>
+          <span class="book-panel"><span class="book-description">Kur'ân-ı Kerim</span></span>
+        </span>
+      </a>
+      <a class="book book--brown" href="index3.html" data-layer-title="Kur'an-ı Kerim Kelime Fihristi" aria-label="Kelime Fihristi çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">Kelime Fihristi</span></span>
+          <span class="volume">Cilt 03</span>
+          <span class="book-panel"><span class="book-description">Kur'an-ı Kerim</span></span>
+        </span>
+      </a>
+      <a class="book book--gold" href="index4.html" data-layer-title="Hadis Kitapları Kelime Fihristi" aria-label="Hadis Fihristi çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">Hadis Fihristi</span></span>
+          <span class="volume">Cilt 04</span>
+          <span class="book-panel"><span class="book-description">Hadis Kitapları</span></span>
+        </span>
+      </a>
+      <a class="book book--violet" href="index5.html" data-layer-title="Esmâu'l Husnâ / 99 İsmin Anlamları" aria-label="Esmâu'l Husnâ çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">Esmâu'l Husnâ</span></span>
+          <span class="volume">Cilt 05</span>
+          <span class="book-panel"><span class="book-description">99 İsmin Anlamları</span></span>
+        </span>
+      </a>
+    </nav>
+
+    <div class="collection-divider" aria-hidden="true"></div>
+
+    <h2 class="section-heading">Koleksiyon</h2>
+
+    <nav class="books" aria-label="İkinci koleksiyon çalışma alanları">
+      <a class="book book--wine" href="index6.html" data-layer-title="Bilimsel Hesap Makinası" aria-label="Bilimsel Hesap Makinası çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">Bilimsel Hesap Makinası</span></span>
+          <span class="volume">Cilt 06</span>
+          <span class="book-panel"><span class="book-description">MATEMATİK</span></span>
+        </span>
+      </a>
+      <a class="book book--steel" href="index7.html" data-layer-title="Elementler · Periyodik Tablo" aria-label="Elementler periyodik tablo çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">Periyodik Tablo</span></span>
+          <span class="volume">Cilt 07</span>
+          <span class="book-panel"><span class="book-description">KİMYA</span></span>
+        </span>
+      </a>
+    </nav>
+
+    <div class="book-stage" id="bookStage">
+      <div class="book-stage-backdrop" id="bookStageBackdrop" aria-hidden="true"></div>
+      <section class="book-layer" id="bookLayer" aria-label="Açılan çalışma alanı" aria-hidden="true">
+        <div class="book-layer-bar">
+          <span class="book-layer-title" id="bookLayerTitle">Çalışma Alanı</span>
+          <button type="button" class="book-layer-close" id="bookLayerClose">✕ Kapat</button>
+        </div>
+        <iframe class="book-layer-frame" id="bookLayerFrame" title="Çalışma alanı içeriği"></iframe>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>XenConsept © 2026 · All Rights Reserved</p>
+  </footer>
+
+  <script>
+    (() => {
+      const stage = document.getElementById('bookStage');
+      const backdrop = document.getElementById('bookStageBackdrop');
+      const layer = document.getElementById('bookLayer');
+      const frame = document.getElementById('bookLayerFrame');
+      const layerTitle = document.getElementById('bookLayerTitle');
+      const closeBtn = document.getElementById('bookLayerClose');
+      if (!stage || !backdrop || !layer || !frame || !closeBtn) return;
+
+      const books = document.querySelectorAll('.book');
+      let activeBook = null;
+
+      function openLayer(book) {
+        const src = book.getAttribute('href');
+        const hinge = book.getBoundingClientRect().left - layer.getBoundingClientRect().left;
+        layer.style.transformOrigin = `${Math.max(0, hinge)}px 50%`;
+
+        layerTitle.textContent = book.dataset.layerTitle || 'Çalışma Alanı';
+        if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+
+        stage.classList.add('is-open');
+        layer.setAttribute('aria-hidden', 'false');
+        activeBook = book;
+        closeBtn.focus();
+      }
+
+      function closeLayer() {
+        stage.classList.remove('is-open');
+        layer.setAttribute('aria-hidden', 'true');
+        if (activeBook) activeBook.focus();
+      }
+
+      books.forEach((book) => {
+        book.addEventListener('click', (event) => {
+          event.preventDefault();
+          openLayer(book);
+        });
+      });
+      closeBtn.addEventListener('click', closeLayer);
+      backdrop.addEventListener('click', closeLayer);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && stage.classList.contains('is-open')) closeLayer();
+      });
+    })();
+  </script>
+</body>
+</html>
