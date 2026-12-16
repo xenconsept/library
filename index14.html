@@ -302,14 +302,10 @@
 
   /* ---------- Alt etiket ---------- */
   .tv-foot{
-    grid-column:1 / -1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    flex-wrap:wrap;
+    grid-column:1 / -1;             /* ekran + yan panelin altında, TV kasasının tüm genişliğinde */
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
     padding:0 clamp(4px,2vw,14px);
-}
+  }
   .badge{
     display:inline-flex;align-items:center;gap:7px;
     padding:5px 10px;border-radius:6px;
@@ -528,7 +524,8 @@
     </div>
 
     <div class="tv-foot">
-      <span class="badge is-on" id="tvBadge"><span class="dot"></span>XenConsept <span>CRT</span></span>      
+      <span class="badge is-on" id="tvBadge"><span class="dot"></span>XenConsept <span>CRT</span></span>
+      <small>FINE TUNING <b>■</b> 55/22</small>
     </div>
   </div>
 
