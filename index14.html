@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1410">
+<title>Televizyon · XenConsept</title>
+<style>
+  :root{
+    --room:#120c09;
+    --shell:#6b4f35;
+    --shell-2:#59402b;
+    --shell-3:#4a3423;
+    --shell-hi:#8c6c4a;
+    --bezel:#2a211b;
+    --bezel-2:#191410;
+    --glass:#0d1310;
+    --cream:#e8dcc2;
+    --cream-2:#cbb99a;
+    --brass:#b99455;
+    --brass-hi:#e0c188;
+    --brass-dim:#8a6c3c;
+    --knob:#3b2b1e;
+    --knob-2:#22180f;
+    --led:#e0a06a;
+    --led-green:#5fe08a;
+    --serif:"Cormorant Garamond",Georgia,serif;
+    --sans:"Inter",Arial,sans-serif;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;min-height:100svh;
+    display:grid;place-items:center;
+    padding:20px clamp(14px,3vw,40px);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 32%,rgba(120,84,52,.20),transparent 66%),
+      radial-gradient(ellipse 90% 70% at 50% 120%,rgba(0,0,0,.6),transparent 70%),
+      linear-gradient(180deg,#150e0a 0%,#0e0907 60%,#070504 100%);
+    color:#d9cdb6;
+    font:15px/1.6 var(--sans);
+  }
+  ::selection{background:rgba(185,148,85,.3);color:#fff}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
+
+  /* ---------- Oda zemin ---------- */
+  .room{width:100%;display:grid;place-items:center;gap:14px}
+
+  /* ---------- Televizyon kasası ---------- */
+  .tv{
+    position:relative;
+    width:min(100%,940px);
+    display:grid;
+    align-items:stretch;
+    grid-template-columns:minmax(0,1fr) clamp(150px,20%,200px);
+    gap:clamp(12px,2vw,22px);
+    padding:clamp(16px,2.6vw,30px);
+    border-radius:26px 26px 20px 20px;
+    background:
+      linear-gradient(168deg,rgba(255,235,205,.18),transparent 34%,rgba(0,0,0,.34)),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'420'%20height%3D'420'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.004%200.09'%20numOctaves%3D'5'%20seed%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20type%3D'saturate'%20values%3D'0'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'420'%20height%3D'420'%20filter%3D'url(%23w)'%20opacity%3D'.55'%2F%3E%3C%2Fsvg%3E") center/420px 420px,
+      linear-gradient(172deg,#7d5b3e 0%,#63462f 46%,#4a3323 100%);
+    box-shadow:
+      0 46px 90px -40px #000,
+      0 12px 30px -8px rgba(0,0,0,.75),
+      inset 0 2px 0 rgba(255,236,204,.28),
+      inset 0 -3px 0 rgba(0,0,0,.5),
+      inset 0 0 0 1px rgba(30,18,10,.7);
+  }
+  .tv::before,.tv::after{
+    content:"";position:absolute;pointer-events:none;border-radius:22px;
+  }
+  .tv::before{inset:6px;border:1px solid rgba(255,225,185,.16);box-shadow:inset 0 0 22px rgba(0,0,0,.32)}
+  .tv::after{inset:-6px;border-radius:30px;background:transparent;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 6px 0 rgba(0,0,0,.35)}
+
+  /* ---------- Ekran ---------- */
+  .screen-bay{
+    position:relative;
+    padding:clamp(10px,1.6vw,16px);
+    border-radius:20px;
+    background:linear-gradient(165deg,#332a23,#201a15 60%,#151110);
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,215,.14),
+      inset 0 0 0 1px rgba(0,0,0,.6),
+      0 8px 22px -10px rgba(0,0,0,.7);
+  }
+  .screen{
+    position:relative;
+    aspect-ratio:4/3;width:100%;
+    border-radius:50% / 8%;
+    background:#0b100d;
+    box-shadow:
+      inset 0 0 24px rgba(0,0,0,.95),
+      0 0 0 1px rgba(0,0,0,.85);
+    overflow:hidden;
+    isolation:isolate;
+    cursor:pointer;
+    transition:background .25s ease;
+  }
+  .screen.is-off,.screen.is-standby{background:#040606}
+  .screen.is-off::after,.screen.is-standby::after{opacity:.22}
+  .screen::after{ /* cam yansıması */
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+    background:
+      linear-gradient(118deg,rgba(255,255,255,.14) 0 18%,transparent 34%),
+      radial-gradient(ellipse 60% 40% at 78% 12%,rgba(255,255,255,.06),transparent 70%),
+      radial-gradient(ellipse 120% 90% at 50% 130%,rgba(0,0,0,.6),transparent 60%);
+    mix-blend-mode:screen;
+  }
+  .screen::before{ /* tarama çizgileri + floresan titremesi */
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px);
+    opacity:.6;
+    animation:scan 7s linear infinite;
+  }
+  @keyframes scan{from{background-position-y:0}to{background-position-y:3px}}
+  .screen-glass{
+    position:absolute;inset:0;z-index:7;pointer-events:none;
+    border-radius:inherit;
+    background:radial-gradient(ellipse 120% 100% at 50% 50%,transparent 62%,rgba(0,0,0,.55));
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.8);
+  }
+
+  /* Canlı yayın (video) + durum katmanı */
+  .video{
+    position:absolute;inset:0;z-index:1;width:100%;height:100%;
+    object-fit:contain;background:#030605;pointer-events:none;
+    opacity:0;transition:opacity .5s ease;
+    filter:contrast(1.07) saturate(1.06) brightness(1.04);
+  }
+  .video.is-on{opacity:1}
+  .nosignal{
+    position:absolute;inset:0;z-index:8;display:grid;place-items:center;
+    font:700 clamp(20px,3.2vw,36px)/1 var(--mono);letter-spacing:.16em;
+    color:#f5f1e8;text-shadow:0 0 14px rgba(255,255,255,.55),0 0 2px #fff,2px 0 0 rgba(255,70,60,.4),-2px 0 0 rgba(70,165,255,.4);
+    pointer-events:none;opacity:.95;
+    animation:flick 3.4s steps(1) infinite;
+  }
+  .nosignal[hidden]{display:none}
+  @keyframes flick{0%,100%{opacity:.95}46%{opacity:.95}47%{opacity:.72}48%{opacity:.95}82%{opacity:.95}83%{opacity:.8}84%{opacity:.95}}
+
+  /* statik/gürültü katmanı */
+  .static{
+    position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .22s;
+    background-image:
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'160'%3E%3Cfilter%20id%3D'n'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.9'%20numOctaves%3D'3'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'160'%20height%3D'160'%20filter%3D'url(%23n)'%20opacity%3D'.8'%2F%3E%3C%2Fsvg%3E");
+    background-size:160px 160px;
+    animation:staticShift .12s steps(2) infinite;
+    mix-blend-mode:screen;
+  }
+  .static.is-on{opacity:.85}
+  .static.is-tuning{opacity:.86}
+  .static.is-parazit{opacity:.32}
+  @keyframes staticShift{
+    from{background-position:0 0}
+    to{background-position:23px -17px}
+  }
+
+  /* ---------- Panel (sağ) ---------- */
+  .side{
+    display:grid;
+    grid-template-rows:minmax(0,1fr) auto auto;
+    gap:clamp(10px,1.1vw,14px);
+    align-self:stretch;height:100%;min-height:0;
+    padding-top:0;
+  }
+  .side > *{width:100%;min-width:0;margin:0;box-sizing:border-box}
+
+  .grille{
+    display:grid;grid-template-rows:repeat(8,minmax(0,1fr));gap:clamp(5px,.8vw,8px);
+    padding:12px 12px;min-height:0;
+    border-radius:10px;
+    background:
+      linear-gradient(168deg,rgba(255,235,205,.16),transparent 40%,rgba(0,0,0,.3)),
+      linear-gradient(172deg,#5a402d,#462f20);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,232,196,.18),0 4px 12px -6px rgba(0,0,0,.7);
+  }
+  .grille i{
+    display:block;height:auto;min-height:5px;border-radius:50% / 50%;
+    background:
+      radial-gradient(ellipse 50% 60% at 50% 32%,rgba(255,225,185,.16),transparent 60%),
+      #241a13;
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,215,170,.10),0 1px 0 rgba(255,225,185,.06);
+  }
+
+  /* Kanal düğmeleri */
+  .dial{
+    padding:10px 8px 8px;
+    border-radius:10px;
+    background:linear-gradient(170deg,#523a28,#3d2919);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,232,196,.14);
+  }
+  .dial-label{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 8px;
+    font:700 7.5px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;
+    color:#c3a883;
+  }
+  .dial-label b{color:#efe0c4;font-weight:700}
+  .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ch{
+    position:relative;display:grid;place-items:center;
+    min-height:clamp(38px,5.2vw,46px);padding:0;
+    border:0;border-radius:7px;
+    background:linear-gradient(172deg,#2b2018,#1a120c 60%,#140d08);
+    color:#d6c7ab;
+    box-shadow:
+      inset 0 1px 0 rgba(255,225,185,.16),
+      inset 0 -2px 3px rgba(0,0,0,.7),
+      0 2px 0 rgba(0,0,0,.45),
+      0 3px 8px -4px rgba(0,0,0,.8);
+    transition:transform .1s,box-shadow .15s,background .15s;
+    font-family:var(--sans);
+  }
+  .ch:hover{background:linear-gradient(172deg,#342720,#20170f 60%,#170f0a)}
+  .ch:active{transform:translateY(1.5px)}
+  .ch .num{
+    font:700 clamp(12px,1.35vw,14px)/1 var(--mono);letter-spacing:.04em;color:#c2a67c;
+    text-shadow:0 1px 0 rgba(0,0,0,.7);
+  }
+  .ch.is-on{
+    background:linear-gradient(172deg,#7d5f3c,#5b4227 58%,#463019);
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,215,.5),
+      inset 0 0 0 1px rgba(224,193,136,.55),
+      0 0 14px rgba(224,160,106,.35);
+    color:#fff3dd;
+  }
+  .ch.is-on .num{color:#fff1d6}
+  .ch .led{
+    position:absolute;top:4px;right:4px;width:4px;height:4px;border-radius:50%;
+    background:#4a3524;box-shadow:0 0 0 1px rgba(0,0,0,.5);
+  }
+  .ch.is-on .led{background:var(--led-green);box-shadow:0 0 0 1px rgba(95,224,138,.5),0 0 9px rgba(95,224,138,.95)}
+
+  /* Ses sürgüsü */
+  .volume{
+    padding:9px 10px 10px;
+    border-radius:10px;
+    background:linear-gradient(170deg,#523a28,#3d2919);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,232,196,.14);
+  }
+  .volume-head{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;
+    font:700 7.5px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#c3a883;
+  }
+  .volume-head b{color:#efe0c4}
+  .vol-track{
+    position:relative;height:22px;border-radius:5px;
+    background:linear-gradient(180deg,#241a13,#150e09);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,225,185,.12);
+    cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .vol-track::before{
+    content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;
+    transform:translateY(-50%);background:linear-gradient(90deg,rgba(224,160,106,.15),rgba(224,193,136,.35));
+    border-radius:2px;
+  }
+  .vol-fill{
+    position:absolute;left:10px;top:50%;height:2px;transform:translateY(-50%);
+    background:linear-gradient(90deg,#b99455,#e9cf9a);
+    border-radius:2px;box-shadow:0 0 8px rgba(224,193,136,.5);
+  }
+  .vol-slider{
+    position:absolute;top:50%;width:20px;height:30px;margin-left:-10px;
+    transform:translateY(-50%);
+    border-radius:4px;
+    background:
+      linear-gradient(180deg,#9d7a4c,#6f5230 46%,#4a3421);
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,210,.55),
+      inset 0 0 0 1px rgba(0,0,0,.45),
+      0 3px 8px -3px rgba(0,0,0,.8);
+    cursor:grab;
+    transition:transform .1s;
+  }
+  .vol-slider::after{
+    content:"";position:absolute;left:50%;top:30%;bottom:30%;width:1px;margin-left:-.5px;
+    background:rgba(30,20,10,.6);
+  }
+  .vol-slider:hover{filter:brightness(1.08)}
+  .vol-track.is-dragging .vol-slider{transform:translateY(-50%) scale(1.06)}
+  .vol-ticks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;margin:6px 10px 0}
+  .vol-ticks i{
+    display:block;height:3px;border-radius:1px;background:#2c2016;
+    box-shadow:inset 0 1px 0 rgba(255,225,185,.1);
+  }
+  .vol-ticks i.is-lit{background:var(--brass);box-shadow:0 0 6px rgba(224,193,136,.55)}
+  .vol-read{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;
+    font:700 8px/1.2 var(--mono);color:#a58a63;letter-spacing:.1em;
+  }
+  .vol-read b{color:#efe0c4}
+  .vol-read .bars{display:flex;gap:2px;align-items:flex-end}
+  .vol-read .bars i{display:block;width:3px;background:#7f6642;border-radius:1px;transition:background .15s}
+  .vol-read .bars i:nth-child(1){height:4px}
+  .vol-read .bars i:nth-child(2){height:7px}
+  .vol-read .bars i:nth-child(3){height:10px}
+  .vol-read .bars i.on{background:var(--brass-hi);box-shadow:0 0 5px rgba(224,193,136,.5)}
+
+  /* ---------- Alt etiket ---------- */
+  .tv-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:0 clamp(4px,2vw,14px);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 10px;border-radius:6px;
+    border:1px solid rgba(0,0,0,.45);
+    background:linear-gradient(170deg,#4d3623,#332315);
+    box-shadow:inset 0 1px 0 rgba(255,232,196,.18);
+    font:700 9.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#d3bd97;
+  }
+  .badge .dot{width:5px;height:5px;border-radius:50%;background:#3d2c1e;box-shadow:0 0 0 1px rgba(0,0,0,.5);transition:background .2s,box-shadow .2s}
+  .badge.is-on .dot{background:var(--led-green);box-shadow:0 0 0 1px rgba(95,224,138,.45),0 0 8px rgba(95,224,138,.95)}
+  .badge span{color:#8f7a5e}
+  .tv-foot small{
+    font:600 9px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7d6a54;
+  }
+  .tv-foot small b{color:#c9b289;font-weight:700}
+
+  /* ---------- OSD (ekran üstü) ---------- */
+  .osd{
+    position:absolute;inset:auto 0 0 0;z-index:8;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px clamp(12px,2vw,20px);
+    background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.15));
+    font:700 clamp(8px,1vw,10px)/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    color:#e6d3b2;pointer-events:none;
+    transition:opacity .4s ease;
+  }
+  .osd.is-off{opacity:0}
+  .osd .rec[hidden]{display:none}
+  .osd .ch-name{color:#fff3dd}
+  .osd .ch-num{color:#d8a979}
+  .osd .ch-meta{color:#9c8a72}
+  .osd .rec{display:inline-flex;align-items:center;gap:5px}
+  .osd .rec i{width:5px;height:5px;border-radius:50%;background:#cf8464;box-shadow:0 0 7px rgba(207,132,100,.85);animation:blink 1.4s infinite}
+  @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* ---------- Kanal içerikleri ---------- */
+  .ch-frame{
+    width:min(86%,560px);display:grid;gap:10px;justify-items:center;text-align:center;
+  }
+  .ch-logo{
+    display:grid;place-items:center;width:clamp(52px,8vw,72px);height:clamp(52px,8vw,72px);
+    border-radius:10px;border:1px solid rgba(255,236,204,.3);
+    background:linear-gradient(168deg,rgba(255,245,225,.14),rgba(0,0,0,.28));
+    font:700 clamp(15px,2.4vw,20px)/1 var(--serif);letter-spacing:.02em;color:#fff6e4;
+    box-shadow:0 12px 26px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.2);
+    text-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  .ch-name{
+    font:700 clamp(18px,3.2vw,28px)/1.1 var(--serif);letter-spacing:.04em;color:#fff7e8;
+    text-shadow:0 2px 10px rgba(0,0,0,.55);
+  }
+  .ch-line{
+    margin:0;font:400 clamp(10px,1.3vw,12px)/1.6 var(--sans);color:#cfc2a8;letter-spacing:.01em;
+    max-width:40ch;
+  }
+  .ch-now{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    padding:7px 12px;border-radius:6px;
+    border:1px solid rgba(255,236,204,.18);
+    background:rgba(0,0,0,.32);
+    font:700 clamp(8px,1vw,9.5px)/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#e3d2b4;
+  }
+  .ch-now i{width:4px;height:4px;border-radius:50%;background:#8ec2ad;box-shadow:0 0 6px rgba(142,194,173,.85)}
+  .ch-now .sep{opacity:.4}
+  .ch-now b{color:#fff1d7;font-weight:700}
+
+  /* Renkli yayın zemini */
+  .feed-bg{
+    position:absolute;inset:0;z-index:1;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 28%,var(--tint,rgba(199,160,97,.30)),transparent 72%),
+      linear-gradient(168deg,#0e1512 0%,#0a0f0d 60%,#060908 100%);
+  }
+  .feed-bars{
+    position:absolute;inset:auto 0 0 0;height:34%;z-index:1;opacity:.5;
+    background:linear-gradient(0deg,rgba(0,0,0,.4),transparent);
+    -webkit-mask-image:linear-gradient(0deg,#000 40%,transparent);
+    mask-image:linear-gradient(0deg,#000 40%,transparent);
+  }
+  .feed-grain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.13;
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.6'%20numOctaves%3D'2'%2F%3E%3CfeColorMatrix%20type%3D'saturate'%20values%3D'0'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'120'%20height%3D'120'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E");
+    background-size:120px 120px;mix-blend-mode:overlay}
+
+  /* ---------- Tam ekran ---------- */
+  .room:fullscreen{
+    width:100vw;height:100vh;align-content:center;overflow:auto;
+    padding:clamp(12px,2vw,28px);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 32%,rgba(120,84,52,.20),transparent 66%),
+      linear-gradient(180deg,#150e0a 0%,#0e0907 60%,#070504 100%);
+  }
+  .room:fullscreen .tv{width:min(100%,1320px);grid-template-columns:minmax(0,1fr) clamp(170px,15vw,230px)}
+  .room:fullscreen .screen-bay{display:grid;place-items:center;min-height:0}
+  .room:fullscreen .screen{width:min(100%,calc((100vh - 240px) * 4 / 3))}
+  .room:fullscreen .grille i{min-height:7px}
+
+  /* Masaüstünde TV, pencere yüksekliğine göre büyür: üstte ve altta 20px boşluk kalır.
+     (Ölçülen bağıntı: G<=1050 için H = 0.6*G + 61; G>1050 için H = 0.75*G - 98.)
+     Genişlik sığmazsa %100'e düşer; mobil tek sütun düzeninde uygulanmaz. */
+  @media (min-width:901px){
+    .tv{width:min(100%, calc((100svh + 58.1px) * 1.3333))}
+  }
+  @media (min-width:901px) and (max-height:736px){
+    .tv{width:min(100%, calc((100svh - 100.9px) * 1.6667))}
+  }
+
+  /* ---------- Gömülü (iframe) yerleşim ----------
+     Ana sayfa index14'ü bir katman iframe'i içinde açar; o iframe ana sayfanın bütün
+     yüksekliği kadar (ör. ~1965px) uzun olur. Bu yüzden sayfa 100svh'ye göre değil,
+     iframe'in ana pencerede GÖRÜNEN dilimine göre yerleşir (JS: initEmbed). */
+  html.is-embed, html.is-embed body{height:100%;min-height:0;overflow:hidden}
+  html.is-embed body{display:block;padding:0;position:relative}
+  html.is-embed .room{
+    position:absolute;left:0;top:0;width:100%;height:100%;
+    display:grid;place-items:center;
+    padding:20px clamp(14px,3vw,40px);
+    overflow-y:auto;overflow-x:hidden;
+  }
+  html.is-embed:not(.is-fit) .room{visibility:hidden}
+  html.is-embed .screen-bay{display:grid;place-items:center;min-height:0}
+  @media (min-width:901px){
+    /* Gömülü kipte yan panelin iç ölçüleri görünür dilimin yüksekliğine (--fh) göre
+       küçülebilir; böylece kısa dilimlerde TV küçülmek zorunda kalmaz. */
+    html.is-embed .tv{grid-template-rows:minmax(0,1fr) auto;
+      padding:min(30px, calc(var(--fh, 700px) * .042));
+      gap:min(22px, calc(var(--fh, 700px) * .0325));}
+    html.is-embed .side{gap:min(14px, calc(var(--fh, 700px) * .02))}
+    html.is-embed .screen-bay{padding:min(16px, calc(var(--fh, 700px) * .018))}
+    html.is-embed .grille{gap:min(8px, calc(var(--fh, 700px) * .011));
+      padding:min(12px, calc(var(--fh, 700px) * .016)) 12px}
+    html.is-embed .grille i{min-height:min(5px, calc(var(--fh, 700px) * .006))}
+    html.is-embed .volume{padding:min(9px, calc(var(--fh, 700px) * .012)) 10px min(10px, calc(var(--fh, 700px) * .014))}
+    html.is-embed .volume-head{margin-bottom:min(7px, calc(var(--fh, 700px) * .01))}
+    html.is-embed .vol-track{height:min(22px, calc(var(--fh, 700px) * .03))}
+    html.is-embed .dial{padding:min(10px, calc(var(--fh, 700px) * .014)) 8px min(8px, calc(var(--fh, 700px) * .011))}
+    html.is-embed .dial-label{margin-bottom:min(8px, calc(var(--fh, 700px) * .011))}
+    html.is-embed .channels{gap:min(6px, calc(var(--fh, 700px) * .0085))}
+    html.is-embed .ch{min-height:min(clamp(38px,5.2vw,46px), calc(var(--fh, 700px) * .072))}
+  }
+  @media (max-width:900px){
+    html.is-embed .room{place-items:start center}
+  }
+  .fit-probe{position:fixed;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:-1}
+
+  /* ---------- Uyarlama ---------- */
+  @media (max-width:900px){
+    .tv{grid-template-columns:minmax(0,1fr);gap:14px}
+    .screen-bay{padding:9px}
+    .side{grid-template-columns:1fr;grid-template-rows:auto auto auto;height:auto;gap:10px}
+    .grille{display:none}
+    .channels{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:560px){
+    .tv{border-radius:18px;padding:12px}
+    .channels{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    .ch{min-height:34px}
+    .tv-foot small{font-size:8px}
+    .osd{padding:8px 10px}
+    .vol-slider{width:17px;height:26px;margin-left:-8.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="room">
+  <div class="tv" id="tv">
+    <div class="screen-bay">
+      <div class="screen is-standby" id="screen">
+        <video class="video" id="video" playsinline preload="none" aria-label="Canlı yayın görüntüsü"></video>
+        <div class="feed-grain" aria-hidden="true"></div>
+        <div class="static" id="static" aria-hidden="true"></div>
+        <div class="nosignal" id="noSignal" hidden aria-live="polite">NO SIGNAL</div>
+        <div class="osd is-off" id="osd" aria-live="polite">
+          <span class="ch-num" id="osdNum">CH 0</span>
+          <span class="ch-name" id="osdName">KAPALI</span>
+          <span class="ch-meta" id="osdMeta">—</span>
+          <span class="rec" id="osdRec" hidden><i></i>YAYIN</span>
+        </div>
+        <div class="screen-glass" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="grille" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+
+      <div class="volume">
+        <div class="volume-head"><b>SES</b><span id="volNote">6/9</span></div>
+        <div class="vol-track" id="volTrack" role="slider" tabindex="0" aria-label="Ses düzeyi" aria-valuemin="0" aria-valuemax="9" aria-valuenow="6">
+          <div class="vol-fill" id="volFill"></div>
+          <div class="vol-slider" id="volSlider"></div>
+        </div>
+        <div class="vol-ticks" id="volTicks" aria-hidden="true"></div>
+        <div class="vol-read">
+          <span id="volNum">06</span>
+          <span class="bars" id="volBars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <b id="volState">orta</b>
+        </div>
+      </div>
+
+      <div class="dial">
+        <div class="dial-label"><b>KANAL</b><span id="dialNote">9</span></div>
+        <div class="channels" id="channels" role="group" aria-label="Kanal seçimi"></div>
+      </div>
+    </div>
+
+    <div class="tv-foot">
+      <span class="badge is-on" id="tvBadge"><span class="dot"></span>XenConsept <span>CRT</span></span>
+      <small>FINE TUNING <b>■</b> 55/22</small>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Kanal listesi: her kanalın asıl akışı + yedek akışı ----------
+     Akışlar kanalların kendi canlı HLS yayınlarıdır. relay:true olanlar
+     tarayıcıya CORS başlığı vermediği için aynı sunucudaki /relay üzerinden geçer. */
+  const CHANNELS = [
+    { n: 1, name: 'TRT 1', button: 'TRT 1', tag: 'genel · haber',
+      sources: [
+        { url: 'https://tv-trt1.medya.trt.com.tr/master.m3u8' },
+        { url: 'https://tv-trt1.medya.trt.com.tr/master_720.m3u8' }
+      ] },
+    { n: 2, name: 'NTV', button: 'NTV', tag: 'haber',
+      sources: [
+        { url: 'https://dogus.daioncdn.net/ntv/ntv.m3u8?app=ntv_web', relay: true },
+        { url: 'https://dogus.daioncdn.net/ntv/ntv_720p.m3u8?app=ntv_web', relay: true }
+      ] },
+    { n: 3, name: 'CNBC-e', button: 'CNBC', tag: 'ekonomi · dizi',
+      sources: [
+        { url: 'https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8' },
+        { url: 'https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e_720p.m3u8' }
+      ] },
+    { n: 4, name: 'Kanal D', button: 'KANAL D', tag: 'genel',
+      sources: [
+        { url: 'https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3', relay: true },
+        { url: 'https://demiroren.daioncdn.net/kanald/kanald_720p.m3u8?app=kanald_web&ce=3', relay: true }
+      ] },
+    { n: 5, name: 'Show TV', button: 'SHOW TV', tag: 'genel',
+      sources: [
+        { url: 'https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8' },
+        { url: 'https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_720p.m3u8' }
+      ] },
+    { n: 6, name: 'Star TV', button: 'STAR TV', tag: 'genel · dizi',
+      sources: [
+        { url: 'https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5', relay: true },
+        { url: 'https://dogus.daioncdn.net/startv/startv.m3u8?app=startv_web', relay: true }
+      ] },
+    { n: 7, name: 'ATV', button: 'ATV', tag: 'genel · dizi',
+      sources: [
+        { url: 'https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8', relay: true },
+        { url: 'https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8', relay: true },
+        { url: 'https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_480p.m3u8', relay: true }
+      ] },
+    { n: 8, name: 'TRT Türk', button: 'TRT INT', tag: 'TRT INT · yurt dışı',
+      sources: [
+        { url: 'https://tv-trtturk.medya.trt.com.tr/master.m3u8' },
+        { url: 'https://tv-trtturk.medya.trt.com.tr/master_720.m3u8' }
+      ] },
+    { n: 9, name: 'NOW', button: 'NOW', tag: 'eğlence · dizi',
+      sources: [
+        { url: 'https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_720p.m3u8', relay: true },
+        { url: 'https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_360p.m3u8', relay: true },
+        { url: 'https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8', relay: true }
+      ] }
+  ];
+
+  const HLS_VERSION = '1.5.17';
+  const HLS_CDN = [
+    'https://cdn.jsdelivr.net/npm/hls.js@' + HLS_VERSION + '/dist/hls.min.js',
+    'https://unpkg.com/hls.js@' + HLS_VERSION + '/dist/hls.min.js'
+  ];
+  const VOL_MAX = 9;
+  const ATTEMPT_TIMEOUT = 24000;   // bir kaynağa verilen süre; dolunca yedek kaynağa geçilir
+
+  const APP = {
+    power: true,
+    ch: 0,              // 0 = kanal seçilmedi (siyah ekran)
+    volume: 6,
+    sound: true,
+    parazit: false,
+    state: 'standby',   // standby | tuning | playing | error
+    token: 0,
+    srcIndex: 0,
+    stall: false,
+    videoReady: false,
+    nativeMode: false,
+    needsGestureUnmute: false,
+    relayOk: true,      // /relay bu sunucuda var mı
+    px: false,          // relay yokken (statik dosya / file://) çalma listelerini tarayıcı dostu aktarımdan al
+    round: 0            // tüm kaynaklar bitince bir kez daha baştan denemek için
+  };
+
+  const els = {};
+  let hls = null;
+  let loadWatch = 0;
+  let burstTimer = 0;
+  let osdTimer = 0;
+  let dragId = null;
+  let gestured = false;
+  let buffering = false;
+  let hlsPromise = null;
+  let relayProbe = null;
+  let tuneStart = 0;
+  let relayBase = '/relay?';   // sayfanın bulunduğu dizine göre (init'te ayarlanır)
+
+  /* ---------- Aktarma (relay) ---------- */
+  function b64url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  /* Hedef adres base64url ile taşınır; vekil sorgu dizesini bozsa bile adres bozulmaz. */
+  function relayURL(url, playlist) {
+    if (!APP.relayOk || !/^https?:$/.test(location.protocol)) return url;
+    return relayBase + 'b=' + b64url(url) + (playlist ? '&pl=1' : '');
+  }
+  /* /relay gerçekten bizim sunucumuzda mı? (statik barındırmada HTML/404 döner) */
+  function probeRelay() {
+    if (!/^https?:$/.test(location.protocol)) { APP.relayOk = false; APP.px = true; return Promise.resolve(false); }
+    if (relayProbe) return relayProbe;
+    relayProbe = fetch(relayBase + 'ping=1', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((t) => t.trim() === 'ok')
+      .catch(() => false)
+      .then((ok) => { APP.relayOk = ok; APP.px = !ok; return ok; });
+    return relayProbe;
+  }
+
+  /* ---------- Yedek yol: relay yokken çalma listesi aktarımı ----------
+     NTV, Kanal D, Star TV'nin çalma listeleri (daioncdn) tarayıcıya CORS başlığı vermez,
+     ama segmentleri (…-live.daioncdn.net) verir. Bu yüzden yalnızca küçük .m3u8 listeleri
+     tarayıcı dostu bir aktarımdan (cors.red) alınır; segmentler doğrudan indirilir. */
+  const PX_BASE = 'https://cors.red/';
+  let pxLoader = null;
+
+  function isPlaylistURL(url) {
+    const clean = String(url).split('#')[0].split('?')[0].toLowerCase();
+    return /\.m3u8?$/.test(clean);
+  }
+  function rewritePxPlaylist(text, baseUrl) {
+    const out = [];
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const s = line.trim();
+      if (!s) continue;
+      if (s.charAt(0) === '#') {
+        out.push(line.replace(/URI="([^"]+)"/g, (m, u) => {
+          let abs;
+          try { abs = new URL(u, baseUrl).href; } catch (e) { return m; }
+          return 'URI="' + (isPlaylistURL(abs) ? PX_BASE + abs : abs) + '"';
+        }));
+      } else {
+        let abs;
+        try { abs = new URL(s, baseUrl).href; } catch (e) { out.push(line); continue; }
+        out.push(isPlaylistURL(abs) ? PX_BASE + abs : abs);
+      }
+    }
+    return out.join('\n') + '\n';
+  }
+  function getPxLoader(H) {
+    if (pxLoader) return pxLoader;
+    const Base = H && (H.DefaultLoader || (H.DefaultConfig && H.DefaultConfig.loader));
+    if (typeof Base !== 'function') return null;
+    pxLoader = class XenPxLoader extends Base {
+      load(context, config, callbacks) {
+        const orig = context.__pxOrig || context.url;
+        if (!APP.px || !isPlaylistURL(orig)) { super.load(context, config, callbacks); return; }
+        context.__pxOrig = orig;
+        context.url = PX_BASE + orig;
+        const onOk = callbacks.onSuccess;
+        const wrapped = Object.assign({}, callbacks, {
+          onSuccess: (response, stats, ctx, net) => {
+            try {
+              if (response && typeof response.data === 'string') {
+                response.data = rewritePxPlaylist(response.data, orig);
+                response.url = orig;
+              }
+            } catch (e) { /* yoksay */ }
+            onOk(response, stats, ctx, net);
+          }
+        });
+        super.load(context, config, wrapped);
+      }
+    };
+    return pxLoader;
+  }
+
+  /* ---------- hls.js yükleme ---------- */
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve(true);
+      s.onerror = () => reject(new Error('script'));
+      document.head.appendChild(s);
+    });
+  }
+  function ensureHls() {
+    if (window.Hls) return Promise.resolve(true);
+    if (!hlsPromise) {
+      hlsPromise = loadScript(HLS_CDN[0])
+        .catch(() => loadScript(HLS_CDN[1]))
+        .catch(() => false);
+    }
+    return hlsPromise;
+  }
+
+  /* ---------- Ekran katmanları (statik, NO SIGNAL, siyah ekran) ---------- */
+  function paintStatic() {
+    const cls = ['static'];
+    const live = APP.power && APP.state !== 'standby';
+    if (APP.burst) cls.push('is-on');
+    if (live && (APP.state === 'error' || APP.state === 'tuning' || APP.stall)) cls.push('is-tuning');
+    if (APP.state === 'error') cls.push('is-on');
+    if (APP.parazit && APP.state !== 'error') cls.push('is-parazit');
+    els.static.className = cls.join(' ');
+    els.noSignal.hidden = !(APP.power && APP.state === 'error');
+    els.screen.classList.toggle('is-off', !APP.power);
+    els.screen.classList.toggle('is-standby', APP.power && APP.state === 'standby');
+  }
+  function burst(ms) {
+    APP.burst = true;
+    paintStatic();
+    hiss(ms);
+    clearTimeout(burstTimer);
+    burstTimer = setTimeout(() => { APP.burst = false; paintStatic(); }, ms);
+  }
+
+  /* ---------- Kanal düğmeleri ---------- */
+  function renderChannels() {
+    els.channels.innerHTML = CHANNELS.map((ch) =>
+      '<button type="button" class="ch" data-ch="' + ch.n + '" aria-pressed="false" aria-label="' + ch.n + ' · ' + ch.name + '" title="' + ch.n + ' · ' + ch.name + ' — canlı yayın">' +
+        '<span class="led" aria-hidden="true"></span>' +
+        '<span class="num">' + ch.n + '</span>' +
+      '</button>'
+    ).join('');
+    els.dialNote.textContent = '1–' + CHANNELS.length;
+  }
+  function paintChannels() {
+    const btns = els.channels.querySelectorAll('.ch');
+    for (const b of btns) {
+      const on = APP.power && APP.ch > 0 && Number(b.dataset.ch) === APP.ch;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  /* ---------- Güç ---------- */
+  function paintPower() {
+    if (els.tvBadge) els.tvBadge.classList.toggle('is-on', APP.power);
+    paintChannels();
+  }
+
+  /* ---------- Ses ---------- */
+  function volumeWord(lv, soundOn) {
+    if (!soundOn || lv === 0) return 'sessiz';
+    if (lv <= 3) return 'kısık';
+    if (lv <= 6) return 'orta';
+    return 'yüksek';
+  }
+  function applyAudio() {
+    const v = els.video;
+    const lv = APP.volume;
+    v.volume = lv <= 0 ? 0 : lv / VOL_MAX;
+    v.muted = !APP.sound || !APP.power || lv === 0 || APP.needsGestureUnmute;
+  }
+  function placeSlider() {
+    const W = els.volTrack.clientWidth;
+    if (!W) return;
+    const usable = Math.max(0, W - 20);
+    const x = 10 + (APP.volume / VOL_MAX) * usable;
+    els.volSlider.style.left = x + 'px';
+    els.volFill.style.left = '10px';
+    els.volFill.style.width = Math.max(0, x - 10) + 'px';
+    els.volTrack.setAttribute('aria-valuenow', String(APP.volume));
+    els.volTrack.setAttribute('aria-valuetext', APP.volume + ' / ' + VOL_MAX + ' ' + volumeWord(APP.volume, APP.sound));
+  }
+  function paintVolume() {
+    const lv = APP.volume;
+    const soundOn = APP.sound;
+    placeSlider();
+    els.volNote.textContent = lv + '/' + VOL_MAX;
+    els.volNum.textContent = String(lv).padStart(2, '0');
+    els.volState.textContent = volumeWord(lv, soundOn);
+    const ticks = els.volTicks.children;
+    for (let i = 0; i < ticks.length; i++) ticks[i].classList.toggle('is-lit', i < lv);
+    const bars = els.volBars.children;
+    for (let i = 0; i < bars.length; i++) bars[i].classList.toggle('on', soundOn && lv > i * 3);
+    applyAudio();
+  }
+  function paintSound() {
+    paintVolume();
+  }
+  function flashVolume() {
+    showOsd({ meta: (APP.sound ? 'ses ' : 'sessiz · ') + APP.volume + '/' + VOL_MAX, hold: 1600 });
+  }
+  function setVolume(lv, opts) {
+    opts = opts || {};
+    lv = Math.max(0, Math.min(VOL_MAX, Math.round(lv)));
+    const changed = lv !== APP.volume;
+    if (!changed && !opts.force) {
+      if (opts.osd !== false) flashVolume();
+      return;
+    }
+    APP.volume = lv;
+    paintVolume();
+    if (opts.osd !== false) flashVolume();
+  }
+  function toggleSound() {
+    APP.sound = !APP.sound;
+    paintSound();
+    showOsd({ meta: (APP.sound ? 'ses açık' : 'ses kapalı') + ' · ' + APP.volume + '/' + VOL_MAX, hold: 1600 });
+  }
+  function unlockAudio() {
+    if (!APP.needsGestureUnmute) return;
+    APP.needsGestureUnmute = false;
+    applyAudio();
+    if (APP.state === 'playing') showOsd({ meta: (APP.sound && APP.volume > 0) ? 'ses açıldı' : 'sessiz', hold: 1800 });
+  }
+
+  /* ---------- OSD (yalnızca yayın oynarken) ---------- */
+  function stateTag() {
+    return (CHANNELS[APP.ch - 1] || {}).tag || '';
+  }
+  function showOsd(opts) {
+    opts = opts || {};
+    if (!APP.power || !APP.ch || APP.state !== 'playing') return;
+    const ch = CHANNELS[APP.ch - 1];
+    els.osdNum.textContent = 'CH ' + APP.ch;
+    els.osdName.textContent = ch ? ch.name : '—';
+    els.osdMeta.textContent = opts.meta != null ? opts.meta : stateTag();
+    els.osdRec.hidden = false;
+    els.osd.classList.remove('is-off');
+    clearTimeout(osdTimer);
+    const hold = opts.hold != null ? opts.hold : 4200;
+    if (hold > 0) {
+      osdTimer = setTimeout(() => {
+        if (APP.power && APP.state === 'playing' && !APP.parazit) els.osd.classList.add('is-off');
+      }, hold);
+    }
+  }
+  function hideOsd() {
+    clearTimeout(osdTimer);
+    els.osd.classList.add('is-off');
+  }
+
+  /* ---------- Oynatma motoru ---------- */
+  function sourceSrc(ch, idx) {
+    const s = ch.sources[idx];
+    if (s.relay) return relayURL(s.url, true);
+    return s.url;
+  }
+
+  function destroyPlayback() {
+    clearTimeout(loadWatch);
+    loadWatch = 0;
+    buffering = false;
+    if (hls) {
+      const old = hls;
+      hls = null;
+      try { old.destroy(); } catch (e) { /* yoksay */ }
+    }
+    APP.nativeMode = false;
+    APP.videoReady = false;
+    APP.stall = false;
+    const v = els.video;
+    try { v.pause(); } catch (e) { /* yoksay */ }
+    v.removeAttribute('src');
+    try { v.load(); } catch (e) { /* yoksay */ }
+    v.classList.remove('is-on');
+  }
+
+  /* Her şey tükendi: parazit + ortada NO SIGNAL */
+  function signalLost() {
+    APP.state = 'error';
+    destroyPlayback();
+    APP.state = 'error';
+    hideOsd();
+    paintStatic();
+    paintChannels();
+  }
+
+  /* Asıl kaynak başarısız: sıradaki yedek kaynağı dene; yoksa NO SIGNAL */
+  function failover(my, idx) {
+    if (my !== APP.token || !APP.power) return;
+    const ch = CHANNELS[APP.ch - 1];
+    if (ch && idx + 1 < ch.sources.length) {
+      startAttempt(my, idx + 1);
+    } else if (ch && APP.round < 1 && Date.now() - tuneStart < 30000) {
+      // Kısa sürede tükendiyse (anlık kopma vb.) kaynakları bir kez daha baştan dene
+      APP.round += 1;
+      startAttempt(my, 0);
+    } else {
+      signalLost();
+    }
+  }
+
+  function tryStart(my, idx, fail) {
+    const v = els.video;
+    let p;
+    try { p = v.play(); } catch (e) { fail(); return; }
+    if (!p || typeof p.then !== 'function') return;
+    p.catch((err) => {
+      if (my !== APP.token || !APP.power) return;
+      if (err && err.name === 'NotAllowedError') {
+        // Tarayıcı sesli otomatik oynatmayı engelledi: sessiz başlat, ilk tıklama/tuşta sesi aç.
+        APP.needsGestureUnmute = true;
+        try { v.muted = true; } catch (e) { /* yoksay */ }
+        let p2;
+        try { p2 = v.play(); } catch (e) { fail(); return; }
+        if (p2 && typeof p2.then === 'function') {
+          p2.catch((err2) => {
+            if (my !== APP.token || !APP.power) return;
+            if (err2 && err2.name === 'AbortError') return;
+            fail();
+          });
+        }
+      } else if (err && err.name === 'AbortError') {
+        /* yeni kanal seçimi iptal etti */
+      } else {
+        fail();
+      }
+    });
+  }
+
+  function attachHls(ch, my, idx) {
+    const H = window.Hls;
+    const v = els.video;
+    const src = sourceSrc(ch, idx);
+    let h;
+    let recovered = 0;
+    let manifestOk = false;
+    let dead = false;
+    const fail = () => { if (dead) return; dead = true; failover(my, idx); };
+    const PxLoader = APP.px ? getPxLoader(H) : null;
+    const cfg = {
+        enableWorker: true,
+        lowLatencyMode: false,
+        capLevelToPlayerSize: true,
+        backBufferLength: 30,
+        maxBufferLength: 20,
+        maxMaxBufferLength: 40,
+        manifestLoadingTimeOut: 12000,
+        manifestLoadingMaxRetry: 1,
+        manifestLoadingRetryDelay: 300,
+        levelLoadingTimeOut: 12000,
+        levelLoadingMaxRetry: 1,
+        fragLoadingTimeOut: 16000,
+        fragLoadingMaxRetry: 2
+    };
+    if (PxLoader) cfg.loader = PxLoader;
+    try {
+      h = new H(cfg);
+    } catch (e) { fail(); return; }
+    hls = h;
+    h.on(H.Events.MEDIA_ATTACHED, () => {
+      if (my !== APP.token || dead) return;
+      try { h.loadSource(src); } catch (e) { fail(); }
+    });
+    h.on(H.Events.MANIFEST_PARSED, () => {
+      manifestOk = true;
+      if (my !== APP.token || dead) return;
+      APP.videoReady = true;
+      tryStart(my, idx, fail);
+    });
+    h.on(H.Events.ERROR, (evt, data) => {
+      if (my !== APP.token || dead || !data || !data.fatal) return;
+      if (data.type === H.ErrorTypes.NETWORK_ERROR && recovered < 1) {
+        recovered += 1;
+        try {
+          if (manifestOk) h.startLoad();
+          else h.loadSource(src);
+          return;
+        } catch (e) { /* fail */ }
+      }
+      if (data.type === H.ErrorTypes.MEDIA_ERROR && recovered < 1) {
+        recovered += 1;
+        try { h.recoverMediaError(); return; } catch (e) { /* fail */ }
+      }
+      fail();
+    });
+    try { h.attachMedia(v); } catch (e) { fail(); return; }
+  }
+
+  function attachNative(ch, my, idx) {
+    const v = els.video;
+    APP.nativeMode = true;
+    let dead = false;
+    const fail = () => { if (dead) return; dead = true; failover(my, idx); };
+    const onMeta = () => {
+      v.removeEventListener('loadedmetadata', onMeta);
+      if (my !== APP.token || dead) return;
+      APP.videoReady = true;
+      tryStart(my, idx, fail);
+    };
+    v.addEventListener('loadedmetadata', onMeta);
+    v.src = sourceSrc(ch, idx);
+    try { v.load(); } catch (e) { /* yoksay */ }
+  }
+
+  function startAttempt(my, idx) {
+    const ch = CHANNELS[APP.ch - 1];
+    if (!ch || my !== APP.token || !APP.power) return;
+    if (idx >= ch.sources.length) { signalLost(); return; }
+    APP.srcIndex = idx;
+    destroyPlayback();
+    APP.state = 'tuning';
+    hideOsd();
+    paintStatic();
+    paintChannels();
+
+    const useHls = !!(window.Hls && window.Hls.isSupported());
+    const nativeOk = !!(els.video.canPlayType && els.video.canPlayType('application/vnd.apple.mpegurl'));
+    if (!useHls && !nativeOk) { signalLost(); return; }
+
+    loadWatch = setTimeout(() => {
+      if (my === APP.token && APP.power && APP.state === 'tuning') failover(my, idx);
+    }, ATTEMPT_TIMEOUT);
+
+    if (useHls) attachHls(ch, my, idx);
+    else attachNative(ch, my, idx);
+    if (idx > 0) burst(260);
+  }
+
+  function tune(n, opts) {
+    opts = opts || {};
+    n = Math.max(1, Math.min(CHANNELS.length, n));
+    if (!APP.power) {
+      APP.power = true;
+      paintPower();
+    }
+    const my = ++APP.token;
+    APP.ch = n;
+    APP.state = 'tuning';
+    APP.parazit = false;
+    APP.needsGestureUnmute = false;
+    APP.round = 0;
+    tuneStart = Date.now();
+    destroyPlayback();
+    APP.state = 'tuning';
+    paintChannels();
+    hideOsd();
+    paintStatic();
+    burst(430);
+
+    Promise.all([ensureHls(), probeRelay()]).then((res) => {
+      if (my !== APP.token || !APP.power) return;
+      const ok = res[0];
+      const nativeOk = !!(els.video.canPlayType && els.video.canPlayType('application/vnd.apple.mpegurl'));
+      if (!ok && !nativeOk) { signalLost(); return; }
+      startAttempt(my, 0);
+    });
+  }
+
+  function setPower(on) {
+    on = !!on;
+    if (APP.power === on) return;
+    APP.power = on;
+    if (!on) {
+      APP.token += 1;
+      destroyPlayback();
+      APP.ch = 0;
+      APP.state = 'standby';
+      APP.parazit = false;
+      APP.needsGestureUnmute = false;
+      hideOsd();
+      paintPower();
+      paintStatic();
+    } else {
+      APP.state = 'standby';
+      paintPower();
+      hideOsd();
+      paintStatic();
+    }
+  }
+
+  function selectChannel(n, opts) {
+    opts = opts || {};
+    if (APP.power && n === APP.ch) {
+      if (APP.state === 'playing') { showOsd({ hold: 4200 }); return; }
+      if (APP.state === 'tuning') return;
+    }
+    tune(n, opts);
+  }
+
+  /* ---------- Parazit (S tuşu) ---------- */
+  function toggleParazit() {
+    if (!APP.power) return;
+    APP.parazit = !APP.parazit;
+    paintStatic();
+    if (APP.parazit) showOsd({ meta: 'parazit açık', hold: 0 });
+    else if (APP.state === 'playing') showOsd({ hold: 2200 });
+  }
+
+  /* ---------- Statik hışırtı (kısa, düşük seviye) ---------- */
+  let actx = null;
+  function hiss(ms) {
+    if (!gestured || !APP.sound || !APP.power || APP.volume === 0) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!actx) actx = new Ctx();
+      if (actx.state === 'suspended') actx.resume();
+      const dur = Math.min(ms, 600) / 1000;
+      const len = Math.max(1, Math.floor(actx.sampleRate * dur));
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      const hp = actx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 1400;
+      const g = actx.createGain();
+      const t = actx.currentTime;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.03 * (APP.volume / VOL_MAX), t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(actx.destination);
+      src.start(t);
+      src.stop(t + dur + 0.03);
+    } catch (e) { /* ses yoksa yoksay */ }
+  }
+
+  /* ---------- Tam ekran ---------- */
+  function toggleFullscreen() {
+    const room = document.querySelector('.room');
+    if (document.fullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else if (room && room.requestFullscreen) {
+      room.requestFullscreen().catch(() => {});
+    }
+  }
+
+  /* ---------- Olaylar ---------- */
+  function bindEvents() {
+    // her tıklama/tuş ses kilidini açar
+    document.addEventListener('pointerdown', () => { gestured = true; unlockAudio(); }, true);
+    document.addEventListener('keydown', () => { gestured = true; unlockAudio(); }, true);
+
+    // video olayları
+    const v = els.video;
+    v.addEventListener('playing', () => {
+      if (!APP.power || !APP.ch || APP.state === 'error') return;
+      const wasBlocked = APP.state !== 'playing';
+      APP.state = 'playing';
+      APP.stall = false;
+      APP.videoReady = true;
+      clearTimeout(loadWatch);
+      loadWatch = 0;
+      v.classList.add('is-on');
+      paintStatic();
+      paintChannels();
+      applyAudio();
+      if (wasBlocked || buffering || APP.needsGestureUnmute) {
+        buffering = false;
+        if (APP.needsGestureUnmute) showOsd({ meta: 'ses kapalı · ekrana tıkla', hold: 4600 });
+        else showOsd({ hold: 4200 });
+      }
+    });
+    v.addEventListener('waiting', () => {
+      buffering = true;
+      if (APP.state === 'playing') {
+        APP.stall = true;
+        hideOsd();
+        paintStatic();
+      }
+    });
+    v.addEventListener('error', () => {
+      if (!APP.nativeMode) return;
+      if (APP.state !== 'tuning' && APP.state !== 'playing') return;
+      failover(APP.token, APP.srcIndex);
+    });
+
+    // kanal düğmeleri
+    els.channels.addEventListener('click', (e) => {
+      const b = e.target.closest ? e.target.closest('.ch') : null;
+      if (!b) return;
+      selectChannel(Number(b.dataset.ch), { fromUser: true });
+    });
+
+    // ekran tıklaması
+    els.screen.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('button, a')) return;
+      if (!APP.power) setPower(true);
+    });
+    els.screen.addEventListener('dblclick', (e) => {
+      if (e.target.closest && e.target.closest('button, a')) return;
+      toggleFullscreen();
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      requestAnimationFrame(placeSlider);
+    });
+
+    // ses sürgüsü
+    function volFromX(clientX) {
+      const r = els.volTrack.getBoundingClientRect();
+      const usable = Math.max(1, r.width - 20);
+      const ratio = Math.max(0, Math.min(1, (clientX - r.left - 10) / usable));
+      return Math.round(ratio * VOL_MAX);
+    }
+    els.volTrack.addEventListener('pointerdown', (e) => {
+      if (e.button != null && e.button !== 0) return;
+      dragId = e.pointerId;
+      try { els.volTrack.setPointerCapture(e.pointerId); } catch (err) { /* yoksay */ }
+      els.volTrack.classList.add('is-dragging');
+      setVolume(volFromX(e.clientX), { osd: false });
+      e.preventDefault();
+      try { els.volTrack.focus({ preventScroll: true }); } catch (err) { /* yoksay */ }
+    });
+    els.volTrack.addEventListener('pointermove', (e) => {
+      if (dragId !== e.pointerId) return;
+      setVolume(volFromX(e.clientX), { osd: false });
+    });
+    function endDrag(e) {
+      if (dragId !== e.pointerId) return;
+      dragId = null;
+      els.volTrack.classList.remove('is-dragging');
+      if (APP.power) flashVolume();
+    }
+    els.volTrack.addEventListener('pointerup', endDrag);
+    els.volTrack.addEventListener('pointercancel', endDrag);
+    els.volTrack.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setVolume(APP.volume + 1); }
+      else if (k === 'ArrowLeft' || k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); setVolume(APP.volume - 1); }
+      else if (k === 'Home') { e.preventDefault(); e.stopPropagation(); setVolume(0); }
+      else if (k === 'End') { e.preventDefault(); e.stopPropagation(); setVolume(VOL_MAX); }
+    });
+
+    // klavye
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      const tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      const k = e.key;
+      if (/^[1-9]$/.test(k) && !e.shiftKey) {
+        e.preventDefault();
+        selectChannel(Number(k), { fromUser: true });
+        return;
+      }
+      if (k === '0') {
+        e.preventDefault();
+        setPower(false);
+        return;
+      }
+      if (k === 'ArrowUp' || k === 'ArrowDown') {
+        if (t === els.volTrack) return;
+        e.preventDefault();
+        if (!APP.power) return;
+        let n = APP.ch || 0;
+        n = k === 'ArrowUp' ? (n >= CHANNELS.length ? 1 : n + 1) : (n <= 1 ? CHANNELS.length : n - 1);
+        selectChannel(n, { fromUser: true });
+        return;
+      }
+      if (k === 'ArrowLeft' || k === 'ArrowRight') {
+        if (t === els.volTrack) return;
+        e.preventDefault();
+        setVolume(APP.volume + (k === 'ArrowRight' ? 1 : -1));
+        return;
+      }
+      if (k === 'm' || k === 'M') {
+        toggleSound();
+        return;
+      }
+      if (k === 'p' || k === 'P') {
+        setPower(!APP.power);
+        return;
+      }
+      if (k === 's' || k === 'S') {
+        toggleParazit();
+        return;
+      }
+      if (k === 'f' || k === 'F') {
+        toggleFullscreen();
+      }
+    });
+
+    // yerleşim değişince sürgüyü hizala
+    window.addEventListener('resize', () => requestAnimationFrame(placeSlider));
+    if (typeof ResizeObserver === 'function') {
+      try { new ResizeObserver(() => placeSlider()).observe(els.volTrack); } catch (err) { /* yoksay */ }
+    }
+  }
+
+  /* ---------- Başlangıç ---------- */
+  function init() {
+    // Aktarma adresleri sayfanın bulunduğu dizine göre göreli olsun (alt yol altında sunum için)
+    relayBase = location.pathname.replace(/[^\/]*$/, '') + 'relay?';
+    ['tv', 'screen', 'video', 'static', 'noSignal', 'osd', 'osdNum', 'osdName', 'osdMeta', 'osdRec',
+     'channels', 'dialNote', 'volTrack', 'volFill', 'volSlider', 'volTicks', 'volBars', 'volState',
+     'volNum', 'volNote', 'tvBadge']
+      .forEach((id) => { els[id] = $(id); });
+
+    renderChannels();
+    els.volTicks.innerHTML = new Array(VOL_MAX).fill('<i></i>').join('');
+    bindEvents();
+
+    paintPower();
+    paintVolume();
+    paintStatic();
+    hideOsd();
+
+    // hls.js'i ve aktarma katmanını önceden yokla; TV siyah ekranda bekler, kanal düğmesine basılınca yayın başlar
+    ensureHls();
+    probeRelay();
+    initEmbed();
+  }
+
+  /* ---------- Gömülü (iframe) uyum ----------
+     index14 ana sayfadaki katman iframe'inde açıldığında iframe ana sayfanın bütün
+     yüksekliği kadar uzun olur. Sabit bir .fit-probe (fixed; inset 0) IntersectionObserver
+     ile ana pencerede görünen dilimi bildirir (aynı köken olmasa, file:// olsa da).
+     .room o dilime taşınır; TV görünür dilimi 20px boşlukla doldurur. Ebeveyn sayfa
+     kaydırıldıkça dilim değişir, TV görünür alanda kalır. */
+  function initEmbed() {
+    let embedded = false;
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+    if (!embedded) return;
+    const docEl = document.documentElement;
+    docEl.classList.add('is-embed');
+    const room = document.querySelector('.room');
+    const tv = els.tv;
+    if (!room || !tv) return;
+    const probe = document.createElement('div');
+    probe.className = 'fit-probe';
+    probe.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(probe);
+
+    let sliceW = 0, sliceH = 0, sliceTop = 0, sliceLeft = 0, gotSlice = false;
+
+    function applyFit() {
+      if (!sliceW || !sliceH) return;
+      const cs = getComputedStyle(room);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const availW = Math.max(160, sliceW - padX);
+      const availH = Math.max(160, sliceH - padY);
+      if (window.innerWidth >= 901) {
+        tv.style.height = 'auto';
+        docEl.style.setProperty('--fh', availH.toFixed(1) + 'px');
+        // İlk tahmin: ölçülen bağıntı H ≈ 0.6*G + 61 (G<=1050) / H ≈ 0.75*G - 98.
+        // Ardından gerçek yüksekliği ölçüp genişliği birkaç adımda düzeltiyoruz;
+        // böylece CSS ölçüleri değişse de TV tam görünür dilime oturur.
+        let w = availH <= 690 ? (availH - 61) / 0.6 : (availH + 98) / 0.75;
+        w = Math.min(availW, Math.floor(w));
+        tv.style.width = w + 'px';
+        let h = tv.getBoundingClientRect().height;
+        for (let i = 0; i < 6; i++) {
+          if (Math.abs(h - availH) <= 0.6) break;
+          if (h < availH && w >= availW - 0.5) break;     // genişlik sınırı: daha fazla büyüyemez
+          if (h <= availH * 0.05) break;
+          w = Math.min(availW, Math.floor(w * (availH / h)));
+          if (w < 120) break;
+          tv.style.width = w + 'px';
+          h = tv.getBoundingClientRect().height;
+        }
+        // Yalnızca yine de çok uzunsa kırp: görünür dilime sığdır
+        if (h > availH + 0.5) tv.style.height = Math.floor(availH) + 'px';
+      } else {
+        tv.style.width = '';
+        tv.style.height = '';
+        docEl.style.removeProperty('--fh');
+      }
+      docEl.classList.add('is-fit');
+    }
+
+    function place(rect) {
+      gotSlice = true;
+      sliceLeft = Math.round(rect.left);
+      sliceTop = Math.round(rect.top);
+      sliceW = Math.round(rect.width);
+      sliceH = Math.round(rect.height);
+      room.style.left = sliceLeft + 'px';
+      room.style.top = sliceTop + 'px';
+      room.style.width = sliceW + 'px';
+      room.style.height = sliceH + 'px';
+      room.style.right = 'auto';
+      room.style.bottom = 'auto';
+      applyFit();
+    }
+
+    if (typeof IntersectionObserver === 'function') {
+      const steps = 240;
+      const thresholds = [];
+      for (let i = 0; i <= steps; i++) thresholds.push(i / steps);
+      let probeShrunk = false;
+      let io;
+      io = new IntersectionObserver((entries) => {
+        if (probeShrunk) return;
+        for (let i = entries.length - 1; i >= 0; i--) {
+          const r = entries[i].intersectionRect;
+          if (r && r.width >= 60 && r.height >= 60) { place(r); return; }
+        }
+      }, { root: null, threshold: thresholds });
+      io.observe(probe);
+      const refresh = () => { try { io.unobserve(probe); io.observe(probe); } catch (e) { /* yoksay */ } };
+      // Katman açılış animasyonu (dönüşüm/ölçek) bitince taze ölçüm al
+      setTimeout(refresh, 120);
+      setTimeout(refresh, 420);
+      setTimeout(refresh, 750);
+      setTimeout(refresh, 1200);
+      // IO yalnızca görünür oran değişince bildirir; ebeveyn sayfa kaydırılıp dilim aynı
+      // yükseklikte kalırsa (oran sabit) yeni konum gelmez. Probe yüksekliğini kısaltıp
+      // geri açarak oranı oynatıyoruz: geri açıldığında IO güncel dilim dikdörtgenini verir.
+      // (Aynı kökende ebeveyn scroll olayı varsa zaten anında güncellenir; bu yol file:// içindir.)
+      let sameOriginParent = false;
+      try {
+        const fe = window.frameElement;
+        if (fe && window.parent) {
+          sameOriginParent = true;
+          let raf = 0;
+          const sync = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              try {
+                const r = fe.getBoundingClientRect();
+                const pw = window.parent.innerWidth, ph = window.parent.innerHeight;
+                const l = Math.max(0, r.left), t = Math.max(0, r.top);
+                const rr = Math.min(pw, r.right), rb = Math.min(ph, r.bottom);
+                const w = rr - l, h = rb - t;
+                if (w >= 60 && h >= 60) place({ left: l - r.left, top: t - r.top, width: w, height: h });
+              } catch (e) { /* yoksay */ }
+            });
+          };
+          window.parent.addEventListener('scroll', sync, { passive: true });
+          window.parent.addEventListener('resize', sync);
+          sync();
+        }
+      } catch (e) { sameOriginParent = false; }
+      if (!sameOriginParent) {
+        let tick = 0;
+        setInterval(() => {
+          if (document.hidden) return;
+          tick = (tick + 1) % 2;
+          probeShrunk = tick === 1;
+          probe.style.height = probeShrunk ? '94%' : '100%';
+        }, 80);
+      }
+    }
+
+    // IO hiç bildirmezse (eski tarayıcı) görünür yüksekliği outerHeight'tan tahmin et
+    setTimeout(() => {
+      if (gotSlice) return;
+      const estH = Math.max(320, Math.min(window.innerHeight, (window.outerHeight || window.innerHeight) - 90));
+      place({ left: 0, top: 0, width: window.innerWidth, height: estH });
+      place({ left: 0, top: Math.max(0, Math.round((window.innerHeight - estH) / 2)), width: window.innerWidth, height: estH });
+    }, 1400);
+
+    window.addEventListener('resize', () => { requestAnimationFrame(applyFit); });
+  }
+
+  /* Test / hata ayıklama kancası */
+  window.__tv = {
+    APP: APP,
+    CHANNELS: CHANNELS,
+    tune: tune,
+    setPower: setPower,
+    setVolume: setVolume,
+    getHls: () => hls,
+    relayURL: (url, playlist) => relayURL(url, playlist === true),
+    probeRelay: probeRelay,
+    getSourceUrl: () => {
+      const ch = CHANNELS[APP.ch - 1];
+      if (!ch || !ch.sources[APP.srcIndex]) return '';
+      return ch.sources[APP.srcIndex].url;
+    },
+    getStreamUrl: () => {
+      const h = hls;
+      try { return h && h.url ? h.url : (els.video && els.video.currentSrc) || ''; } catch (e) { return ''; }
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
