@@ -408,20 +408,24 @@
      uygulanmaz. */
 
   /* ---------- Gömülü (iframe) yerleşim ----------
-     Ana sayfa index14'ü bir katman iframe'i içinde açar. .room normal akışta kalır:
-     TV, iframe'in (dolayısıyla ana sayfanın) içinde sabit bir bloktur; sayfa kaydırılınca
-     TV de sayfayla birlikte kayar. Böylece TV'nin boyu, altındaki boşluk ve footer'ın
-     uzaklığı kaydırmayla değişmez. Boy yalnızca ana pencerenin görünür yüksekliğine göre
-     bir kez seçilir (JS: initLayout). --emb-top: katman kaydırılmış konumda açıldıysa
-     TV'yi o görünür dilime hizalar (bir kez, sabit). */
-  html.is-embed, html.is-embed body{height:auto;min-height:0;overflow:visible}
-  html.is-embed body{display:block;padding:0}
+     Ana sayfa index14'ü bir katman iframe'i içinde açar. Sayfanın yüksekliği TV'nin
+     yüksekliğine eşittir: .room normal akışta durur, TV en üstte 20px boşlukla yer alır
+     ve sayfa TV + boşluktan başka bir şey kaplamaz. Kalan alana zemin boyanmaz
+     (saydam): iframe katmanın içinde TV'nin altında ikinci bir kahverengi alan oluşmaz.
+     TV'nin boyu görünür yüksekliğe göre BİR KEZ seçilir (JS: initLayout); kaydırma
+     TV'nin boyunu değiştirmez. */
+  html.is-embed, html.is-embed body{background:transparent}
+  html.is-embed body{
+    min-height:0;height:auto;display:block;padding:0;
+    overflow:visible;
+  }
   html.is-embed .room{
     position:relative;left:auto;top:auto;right:auto;bottom:auto;
     width:100%;height:auto;
     display:grid;place-items:start center;align-content:start;
+    gap:0;
     padding:20px clamp(14px,3vw,40px);
-    margin-top:var(--emb-top, 0px);
+    margin:0;
     overflow:visible;
   }
   html.is-embed:not(.is-fit) .room{visibility:hidden}
@@ -729,14 +733,21 @@
     return hlsPromise;
   }
 
-  /* ---------- Ekran katmanları (statik, NO SIGNAL, siyah ekran) ---------- */
+  /* ---------- Ekran katmanları (statik, NO SIGNAL, siyah ekran) ----------
+     Parazit YALNIZCA kanal aranırken (tuning) ve hata durumunda görünür. Görüntü
+     ekrana geldiğinde (playing) sınıflar tamamen temizlenir: takılma (stall), kısa
+     patlama (burst) ya da zamanlayıcı artığı görüntünün üstünde parazit bırakamaz.
+     S tuşuyla açılan isteğe bağlı parazit (parazit) ayrı ve bilinçli bir tercihtir. */
   function paintStatic() {
     const cls = ['static'];
-    const live = APP.power && APP.state !== 'standby';
-    if (APP.burst) cls.push('is-on');
-    if (live && (APP.state === 'error' || APP.state === 'tuning' || APP.stall)) cls.push('is-tuning');
-    if (APP.state === 'error') cls.push('is-on');
-    if (APP.parazit && APP.state !== 'error') cls.push('is-parazit');
+    const tuning = APP.power && (APP.state === 'tuning' || APP.state === 'error');
+    if (tuning) {
+      cls.push('is-tuning');
+      if (APP.burst || APP.state === 'error') cls.push('is-on');
+    }
+    if (APP.power && APP.parazit && APP.state !== 'error' && APP.state !== 'playing') {
+  cls.push('is-parazit');
+}
     els.static.className = cls.join(' ');
     els.noSignal.hidden = !(APP.power && APP.state === 'error');
     els.screen.classList.toggle('is-off', !APP.power);
@@ -1180,6 +1191,8 @@
       APP.burst = false;
       v.classList.add('is-on');
       paintStatic();
+      // Geçiş (.22s) bitince parazit katmanının gerçekten kapandığını doğrula
+      setTimeout(() => { if (APP.state === 'playing') paintStatic(); }, 260);
       paintChannels();
       applyAudio();
       if (wasBlocked || buffering || APP.needsGestureUnmute) {
@@ -1189,24 +1202,21 @@
       }
     });
     v.addEventListener('waiting', () => {
+      // Yayın sırasında kısa bir takılma olabilir; ekranda parazit AÇILMAZ, görüntü kalır.
       buffering = true;
       if (APP.state === 'playing') {
         APP.stall = true;
         hideOsd();
-        paintStatic();
       }
     });
-    // Kısa bir takılmadan sonra görüntü akışı kendiliğinden devam ederse 'playing' olayı her
-    // zaman yeniden gelmeyebilir; kareler ilerlemeye başlayınca paraziti mutlaka kaldır.
-    v.addEventListener('timeupdate', () => {
-      if (APP.state === 'playing' && APP.stall && !v.paused && !v.seeking && v.readyState >= 3) {
-        APP.stall = false;
-        paintStatic();
-      }
-    });
-    v.addEventListener('playing', () => {
-      if (APP.state === 'playing' && APP.stall) { APP.stall = false; paintStatic(); }
-    });
+    // Yayın başladığında tüm parazit sınıflarını temizle.
+const clearStaticWhilePlaying = () => {
+  if (APP.state !== 'playing') return;
+  if (els.static.className !== 'static') paintStatic();
+};
+    v.addEventListener('timeupdate', clearStaticWhilePlaying);
+    v.addEventListener('playing', clearStaticWhilePlaying);
+    v.addEventListener('canplay', clearStaticWhilePlaying);
     v.addEventListener('error', () => {
       if (!APP.nativeMode) return;
       if (APP.state !== 'tuning' && APP.state !== 'playing') return;
@@ -1436,12 +1446,6 @@
     function apply() {
       if (!refH) return;
       fitTv(window.innerWidth, refH);
-      const tvH = els.tv.getBoundingClientRect().height;
-      const cs = getComputedStyle(room);
-      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const maxTop = Math.max(0, (window.innerHeight || 0) - (tvH + padY));
-      const top = Math.max(0, Math.min(Math.round(sliceTop), Math.round(maxTop)));
-      room.style.setProperty('--emb-top', top + 'px');
       docEl.classList.add('is-fit');
     }
 
