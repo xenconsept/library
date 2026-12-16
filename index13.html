@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070f16">
+<title>Mayın Tarlası · XenConsept</title>
+<style>
+  :root{
+    --ink:#070f16;
+    --ink-2:#0b1721;
+    --ink-3:#10222e;
+    --ink-4:#152b38;
+    --paper:#f1e7d3;
+    --paper-2:#e3d6bc;
+    --paper-ink:#22303a;
+    --paper-muted:#5f6d75;
+    --brass:#c7a061;
+    --brass-hi:#e8cb92;
+    --brass-dim:#8d7444;
+    --sage:#8ec2ad;
+    --rust:#cf8464;
+    --text:#e7eef2;
+    --muted:#93a7b4;
+    --line:rgba(199,160,97,.24);
+    --hair:rgba(231,238,242,.10);
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:Arial,Helvetica,sans-serif;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100svh;
+    background-color:var(--ink);
+    background-image:
+      radial-gradient(ellipse 52% 46% at 8% -8%, rgba(199,160,97,.13), transparent 64%),
+      radial-gradient(ellipse 60% 50% at 100% 8%, rgba(58,89,85,.30), transparent 68%),
+      radial-gradient(ellipse 70% 60% at 50% 118%, rgba(21,43,56,.55), transparent 70%),
+      linear-gradient(180deg,#070f16 0%,#091520 48%,#07111a 100%);
+    color:var(--text);
+    font:15px/1.6 var(--serif);
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(199,160,97,.3);color:#fff}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  [hidden]{display:none!important}
+
+  /* ---------- Üst şerit ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:13px clamp(16px,3vw,30px);
+    border-bottom:1px solid var(--hair);
+    background:linear-gradient(180deg,rgba(10,20,29,.72),rgba(10,20,29,.18));
+    position:relative;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+  .brand-mark{
+    flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;
+    border:1px solid var(--brass);border-radius:2px;
+    background:linear-gradient(160deg,#18303f,#0a1721);
+    color:var(--brass-hi);font:19px/1 Georgia,serif;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .brand small{
+    display:block;font:600 8px/1.2 var(--sans);letter-spacing:.22em;
+    text-transform:uppercase;color:#8b9dab;
+  }
+  .brand b{
+    display:block;margin-top:2px;font:400 13.5px/1.35 var(--serif);
+    letter-spacing:.05em;color:#f1e8d7;white-space:nowrap;
+  }
+  .top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:33px;padding:0 12px;border:1px solid var(--line);border-radius:2px;
+    background:rgba(16,34,46,.62);color:#dbe6ec;text-decoration:none;
+    font:600 10.5px/1.2 var(--sans);letter-spacing:.05em;
+    transition:background-color .16s,border-color .16s,color .16s,transform .1s;
+  }
+  .btn:hover{border-color:var(--brass);color:#fff;background:rgba(24,49,64,.8)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:13px;height:13px;flex:0 0 auto}
+  .btn.is-on{border-color:var(--brass);color:#fff8e6;background:linear-gradient(180deg,rgba(199,160,97,.28),rgba(199,160,97,.10));box-shadow:inset 0 0 0 1px rgba(232,203,146,.22)}
+  .btn--brass{
+    background:linear-gradient(180deg,#e0bd80,#c09a58);border-color:#a8823f;color:#221607;font-weight:700;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .btn--brass:hover{background:linear-gradient(180deg,#eed198,#c9a25f);color:#1a1105}
+  .btn--icon{width:33px;padding:0}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+  .btn:disabled:hover{border-color:var(--line);background:rgba(16,34,46,.62);color:#dbe6ec}
+
+  /* ---------- Alan ---------- */
+  .arena{
+    width:min(100%,1280px);margin:0 auto;
+    padding:clamp(16px,2.6vw,30px) clamp(12px,2.6vw,30px) 38px;
+    display:grid;grid-template-columns:minmax(0,1fr) 356px;
+    gap:clamp(18px,2.6vw,32px);align-items:start;
+  }
+  .table{min-width:0;display:grid;gap:9px;justify-items:center}
+  .board-column{width:min(100%,calc(100svh - 228px),640px);min-width:0;display:grid;gap:9px}
+  @media (min-width:1081px){
+    .board-column{position:sticky;top:16px}
+  }
+
+  .seat{
+    display:flex;align-items:center;gap:11px;min-width:0;
+    padding:8px 11px;border:1px solid var(--hair);border-radius:2px;
+    background:linear-gradient(180deg,rgba(16,34,46,.78),rgba(10,23,33,.6));
+  }
+  .seat-avatar{
+    flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:2px;background:#0b1a24;color:var(--brass-hi);
+  }
+  .seat-avatar svg{width:24px;height:24px;display:block}
+  .seat-main{min-width:0;flex:1}
+  .seat-name{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .seat-name b{font:400 14.5px/1.2 var(--serif);color:#f0e8d8;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat-name span{font:9px/1.3 var(--mono);letter-spacing:.08em;color:#879dab;text-transform:uppercase;white-space:nowrap}
+  .seat-sub{display:flex;align-items:center;gap:7px;min-width:0;margin-top:2px;font:10px/1.4 var(--sans);color:#8fa3b1}
+  .seat-adv{font:10px/1 var(--mono);color:var(--brass-hi);margin-left:3px;white-space:nowrap}
+  .turn-flag{
+    flex:0 0 auto;padding:3px 6px;border:1px solid rgba(199,160,97,.45);border-radius:2px;
+    font:600 8px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brass-hi);
+    background:rgba(199,160,97,.09);opacity:0;transition:opacity .2s;
+  }
+  .seat.is-turn .turn-flag{opacity:1}
+  .seat.is-turn{border-color:rgba(199,160,97,.38);background:linear-gradient(180deg,rgba(23,45,58,.9),rgba(12,27,38,.7))}
+  .seat.is-turn .seat-avatar{box-shadow:0 0 0 3px rgba(199,160,97,.1)}
+  .seat.is-win{border-color:rgba(142,194,173,.45);background:linear-gradient(180deg,rgba(20,48,42,.9),rgba(10,28,25,.7))}
+  .seat.is-loss{border-color:rgba(207,132,100,.45);background:linear-gradient(180deg,rgba(48,28,22,.9),rgba(28,15,12,.7))}
+
+  /* ---------- Tahta ---------- */
+  .board-shell{
+    position:relative;
+    padding:clamp(10px,1.5vw,15px);
+    border:1px solid rgba(28,14,5,.85);
+    border-radius:3px;
+    background:
+      linear-gradient(150deg,rgba(255,216,165,.24),transparent 40%,rgba(0,0,0,.4)),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'420'%20height%3D'420'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.006%200.115'%20numOctaves%3D'5'%20seed%3D'7'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20type%3D'saturate'%20values%3D'0'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'420'%20height%3D'420'%20filter%3D'url(%23w)'%20opacity%3D'.62'%2F%3E%3C%2Fsvg%3E") center/420px 420px,
+      linear-gradient(165deg,#8a5a34 0%,#5a3620 48%,#432615 100%);
+    box-shadow:
+      0 42px 80px -46px #000,
+      0 6px 20px -10px rgba(0,0,0,.75),
+      inset 0 1px 0 rgba(255,235,199,.3),
+      inset 0 -2px 0 rgba(0,0,0,.5);
+  }
+  .board-shell::before{
+    content:"";position:absolute;inset:4px;border:1px solid rgba(24,12,4,.75);
+    border-radius:1px;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(232,197,138,.28),0 0 0 1px rgba(199,160,97,.22);
+  }
+  .board{
+    position:relative;display:grid;
+    grid-template-columns:repeat(var(--n,9),minmax(0,1fr));
+    grid-template-rows:repeat(var(--n,9),minmax(0,1fr));
+    grid-auto-rows:minmax(0,1fr);
+    aspect-ratio:1/1;width:100%;border-radius:1px;overflow:hidden;
+    container-type:inline-size;
+    gap:2px;padding:2px;
+    background:
+      linear-gradient(160deg,rgba(255,214,160,.14),transparent 40%,rgba(0,0,0,.35)),
+      linear-gradient(160deg,#3d2515,#24150c 65%,#2d1b10);
+    box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 34px rgba(20,10,4,.5);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board.is-won{box-shadow:0 0 0 1px rgba(142,194,173,.5),inset 0 0 34px rgba(20,10,4,.5)}
+  .board.is-lost{box-shadow:0 0 0 1px rgba(207,132,100,.55),inset 0 0 34px rgba(20,10,4,.5)}
+
+  .cell{
+    position:relative;display:grid;place-items:center;padding:0;margin:0;border-radius:2px;
+    min-width:0;min-height:0;width:100%;height:100%;
+    background:linear-gradient(155deg,#e9d9b6 0%,#d3bf94 58%,#bfa87a 100%);
+    border:1px solid rgba(58,38,14,.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255,250,235,.65),
+      inset 0 -1px 0 rgba(80,55,25,.35),
+      0 1px 2px rgba(0,0,0,.35);
+    color:#22303a;
+    font:700 calc(100cqw / var(--n,9) * .5)/1 var(--mono);
+    transition:filter .12s,background-color .12s,transform .08s;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:none;
+  }
+  .cell:hover:not(.is-rev){filter:brightness(1.07)}
+  .cell:active:not(.is-rev):not(.is-flag){transform:scale(.97)}
+  .cell.is-flag{background:linear-gradient(155deg,#e3cfa4,#c8ad78 60%,#b39461);box-shadow:inset 0 0 0 1px rgba(199,160,97,.8),inset 0 1px 0 rgba(255,250,235,.5)}
+  .cell.is-rev{
+    background:linear-gradient(160deg,#17303a 0%,#0e2029 70%,#0b1a22 100%);
+    border-color:rgba(6,14,19,.85);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.55),inset 0 0 0 1px rgba(231,238,242,.04);
+    cursor:default;
+    animation:cellOpen .16s ease-out;
+  }
+  @keyframes cellOpen{from{filter:brightness(1.7)}to{filter:brightness(1)}}
+  .cell.is-rev.is-num{cursor:pointer}
+  .cell.is-mine{background:linear-gradient(160deg,#2b1a16,#180d0b);box-shadow:inset 0 0 0 1px rgba(207,132,100,.35)}
+  .cell.is-boom{
+    background:radial-gradient(circle at 50% 50%,#e2633d,#9e2f18 72%,#5c160b);
+    box-shadow:inset 0 0 0 2px rgba(255,220,190,.65),0 0 14px rgba(226,99,61,.55);
+    animation:boom .32s ease-out;
+  }
+  @keyframes boom{0%{transform:scale(.8);filter:brightness(2)}60%{transform:scale(1.06)}100%{transform:scale(1);filter:brightness(1)}}
+  .cell.is-wrong{background:linear-gradient(160deg,#2c1f1c,#1b1210);box-shadow:inset 0 0 0 1px rgba(207,132,100,.4)}
+  .cell.is-wrong::after{
+    content:"";position:absolute;inset:16%;pointer-events:none;
+    background:
+      linear-gradient(45deg,transparent 44%,rgba(207,132,100,.95) 45% 55%,transparent 56%),
+      linear-gradient(-45deg,transparent 44%,rgba(207,132,100,.95) 45% 55%,transparent 56%);
+  }
+  .cell.is-safehint{box-shadow:inset 0 0 0 2px rgba(142,194,173,.9),0 0 10px rgba(142,194,173,.4)}
+  .cell.is-flag:hover{filter:brightness(1.06)}
+  .cell svg{width:62%;height:62%;display:block;pointer-events:none;overflow:visible}
+  .cell .flag-ic{color:#3a2409}
+  .cell .mine-ic{color:#0c1418}
+  .cell.is-mine .mine-ic{color:#e3b184}
+  .cell.is-boom .mine-ic{color:#fff3e3}
+  .cell.is-wrong .flag-ic{color:#d99a7f;opacity:.85}
+
+  .n1{color:#7fc4ad}
+  .n2{color:#e8cb92}
+  .n3{color:#e08a6a}
+  .n4{color:#9fb3d1}
+  .n5{color:#d97d5c}
+  .n6{color:#7fc9c4}
+  .n7{color:#e6e0cf}
+  .n8{color:#b5a58a}
+
+  /* ---------- İlerleme ---------- */
+  .eval{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
+    padding:7px 9px;border:1px solid var(--hair);border-radius:2px;background:rgba(10,23,33,.6);
+  }
+  .eval-label{font:600 7.5px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#879dab;white-space:nowrap}
+  .eval-track{
+    position:relative;height:7px;border-radius:2px;overflow:hidden;background:#213c3a;
+    box-shadow:inset 0 0 0 1px rgba(231,238,242,.1);
+  }
+  .eval-fill{
+    position:absolute;left:0;top:0;bottom:0;width:0%;
+    background:linear-gradient(90deg,#c7a061,#f4ecd9);
+    transition:width .35s cubic-bezier(.22,.8,.3,1);
+    box-shadow:2px 0 0 rgba(7,15,22,.55);
+  }
+  .eval-num{font:500 11px/1 var(--mono);color:#f0e6cf;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- Sağ panel ---------- */
+  .panel{min-width:0;display:grid;gap:11px}
+  .card{
+    border:1px solid var(--hair);border-radius:2px;
+    background:linear-gradient(180deg,rgba(16,34,46,.74),rgba(9,21,30,.62));
+    box-shadow:0 22px 46px -44px #000,inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 12px;border-bottom:1px solid var(--hair);
+  }
+  .card-title{font:600 8.5px/1.3 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:#b8a176}
+  .card-meta{font:10px/1 var(--mono);color:#879dab;white-space:nowrap}
+
+  .status{display:grid;gap:3px;padding:12px 13px 11px}
+  .status-title{display:flex;align-items:center;gap:8px;font:400 18px/1.25 var(--serif);color:#f2ead9;letter-spacing:.005em}
+  .status-title .dot{flex:0 0 auto}
+  .status-title .dot.is-check{background:var(--rust);box-shadow:0 0 0 3px rgba(207,132,100,.16)}
+  .status-sub{font:11.5px/1.5 var(--sans);color:#93a7b4}
+  .status-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid rgba(231,238,242,.13);
+    border-radius:2px;font:9.5px/1.3 var(--mono);color:#a9bcc8;background:rgba(7,15,22,.35);
+  }
+  .chip b{color:#e8dcc0;font-weight:500}
+  .chip--brass{border-color:rgba(199,160,97,.4);color:var(--brass-hi);background:rgba(199,160,97,.07)}
+
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 3px rgba(142,194,173,.13)}
+  .dot.is-brass{background:var(--brass-hi);box-shadow:0 0 0 3px rgba(199,160,97,.16)}
+  .dot.is-idle{background:#6d8391;box-shadow:0 0 0 3px rgba(109,131,145,.13)}
+
+  /* Kayıtlar */
+  .records{width:100%;border-collapse:collapse;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+  .records tr{border-bottom:1px solid rgba(231,238,242,.05)}
+  .records tr:last-child{border-bottom:0}
+  .records td{padding:7px 12px;color:#cfdde6}
+  .records td:first-child{color:#93a7b4}
+  .records td:last-child{text-align:right;color:var(--brass-hi)}
+  .records tr.is-current td{background:rgba(199,160,97,.09)}
+  .records .dash{color:#6f8492}
+
+  .rules{padding:12px 13px;color:#a3b5c1;font:11.5px/1.7 var(--sans)}
+  .rules p{margin:0 0 8px}
+  .rules p:last-child{margin-bottom:0}
+  .rules b{color:#e8dcc0;font-weight:600}
+  .rules kbd{
+    display:inline-block;padding:1px 5px;border:1px solid rgba(231,238,242,.18);border-radius:2px;
+    background:rgba(7,15,22,.5);font:10px/1.5 var(--mono);color:#e8dcc0;
+  }
+
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:11px 12px}
+  .actions .btn{justify-content:flex-start;min-height:35px;font-size:10.5px}
+  .actions .btn--wide{grid-column:span 2;justify-content:center;background:linear-gradient(180deg,#dcb877,#bf9754);border-color:#a8823f;color:#231708;font-weight:700}
+  .actions .btn--wide:hover{background:linear-gradient(180deg,#e9c88c,#c9a25f);color:#1c1206}
+
+  .foot-note{padding:0 2px;color:#6f8492;font:10px/1.6 var(--sans)}
+  .foot-note b{color:#a9bcc8;font-weight:600}
+  .foot-note a{color:#a9bcc8;text-decoration:none;border-bottom:1px solid rgba(169,188,200,.25)}
+  .foot-note a:hover{color:#fff;border-color:var(--brass)}
+
+  /* ---------- Katmanlar ---------- */
+  .veil{
+    position:fixed;inset:0;z-index:90;display:grid;place-items:center;
+    padding:18px;background:rgba(4,9,14,.74);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+    animation:veilIn .22s ease-out;
+  }
+  @keyframes veilIn{from{opacity:0}to{opacity:1}}
+  .setup{
+    width:min(100%,596px);max-height:calc(100svh - 36px);overflow-y:auto;
+    border:1px solid rgba(199,160,97,.4);border-radius:3px;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%,rgba(199,160,97,.13),transparent 70%),
+      linear-gradient(180deg,#102433,#0a1721 78%);
+    box-shadow:0 50px 90px -40px #000,inset 0 1px 0 rgba(255,255,255,.07);
+    padding:clamp(20px,3vw,28px);
+  }
+  .setup-kicker{
+    display:flex;align-items:center;gap:9px;margin:0 0 12px;
+    font:600 8.5px/1.3 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--brass);
+  }
+  .setup-kicker::before{content:"";width:22px;height:1px;background:var(--brass);opacity:.7}
+  .setup h2{margin:0 0 7px;font:400 clamp(27px,4vw,36px)/1.1 var(--serif);color:#f6eedf;letter-spacing:-.012em}
+  .setup-lede{margin:0 0 20px;color:#a3b5c1;font-size:13px;line-height:1.65;max-width:46ch}
+  .profile-field{margin-top:2px}
+  .profile-label{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;
+    font:600 8.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#879dab;
+  }
+  .profile-label span{font:10px/1.3 var(--mono);letter-spacing:0;text-transform:none;color:#6f8492}
+  .profile-input{
+    width:100%;height:40px;padding:0 12px;border:1px solid rgba(231,238,242,.15);border-radius:2px;
+    background:rgba(7,16,23,.55);color:#f3ecdd;font:400 15px/1 var(--serif);letter-spacing:.01em;
+    transition:border-color .15s,background-color .15s;
+  }
+  .profile-input::placeholder{color:#6f8492;font-size:13px}
+  .profile-input:hover{border-color:rgba(199,160,97,.45)}
+  .profile-input:focus{border-color:var(--brass);background:rgba(13,29,40,.72);outline:none;box-shadow:0 0 0 2px rgba(199,160,97,.15)}
+  .setup-group{margin-top:16px}
+  .setup-label{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;
+    font:600 8.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#879dab;
+  }
+  .setup-label span{font:10px/1.3 var(--mono);letter-spacing:0;text-transform:none;color:#6f8492}
+
+  .level-grid{display:grid;gap:7px}
+  .lvl{
+    display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;
+    padding:9px 11px;border:1px solid rgba(231,238,242,.13);border-radius:2px;
+    background:rgba(7,16,23,.5);text-align:left;color:#dbe6ec;
+    transition:border-color .15s,background-color .15s;
+  }
+  .lvl:hover{border-color:rgba(199,160,97,.5);background:rgba(13,29,40,.7)}
+  .lvl.is-on{border-color:var(--brass);background:linear-gradient(90deg,rgba(199,160,97,.14),rgba(199,160,97,.03))}
+  .lvl-pips{display:flex;gap:3px;align-items:flex-end;height:20px}
+  .lvl-pips i{display:block;width:5px;background:#415a68;border-radius:1px}
+  .lvl-pips i:nth-child(1){height:6px}
+  .lvl-pips i:nth-child(2){height:12px}
+  .lvl-pips i:nth-child(3){height:18px}
+  .lvl.is-on .lvl-pips i{background:var(--brass-hi)}
+  .lvl b{display:block;font:600 12px/1.3 var(--sans);letter-spacing:.02em}
+  .lvl small{display:block;margin-top:1px;color:#8fa3b1;font:10px/1.45 var(--sans)}
+  .lvl-tag{font:9.5px/1 var(--mono);color:#7f95a3;white-space:nowrap}
+  .lvl.is-on .lvl-tag{color:var(--brass-hi)}
+  .setup-start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:19px}
+  .setup-start .btn--brass{min-height:42px;font-size:11.5px;letter-spacing:.06em}
+  .setup-note{margin:11px 0 0;color:#6f8492;font:10px/1.55 var(--sans)}
+  .setup-note b{color:#a9bcc8}
+
+  .verdict{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;
+    width:min(88%,330px);padding:20px 20px 16px;border-radius:2px;text-align:center;
+    background:linear-gradient(155deg,#f6efdf,#ece0c8);color:var(--paper-ink);
+    box-shadow:0 30px 60px -18px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.5);
+    animation:verdictIn .26s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes verdictIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  .verdict::before{content:"";position:absolute;inset:5px;border:1px solid rgba(38,50,59,.14);pointer-events:none}
+  .verdict-kicker{font:600 8px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#8a6c37;margin:0 0 7px}
+  .verdict h3{margin:0 0 5px;font:400 24px/1.15 var(--serif);color:#1f2d36}
+  .verdict p{margin:0 0 13px;font:12px/1.55 var(--sans);color:#58666e}
+  .verdict-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+  .verdict .btn{background:#fff7e6;border-color:rgba(38,50,59,.2);color:#2a3740;min-height:32px}
+  .verdict .btn:hover{background:#fff;border-color:#a1803f;color:#1f2c35}
+  .verdict .btn--brass{background:linear-gradient(180deg,#d9b273,#bd9452);border-color:#a1803f;color:#241708}
+  .verdict-actions .quiet{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);z-index:130;
+    padding:9px 14px;border:1px solid rgba(199,160,97,.45);border-radius:2px;
+    background:rgba(10,23,33,.96);color:#f0e6cf;font:11px/1.4 var(--sans);
+    box-shadow:0 18px 40px -18px #000;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;
+  }
+  .toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+  .foot-credit{display:inline-block;margin-top:4px;font:9.5px/1.4 var(--mono);color:#879dab;letter-spacing:.02em}
+  .page-foot{
+    width:min(100%,1280px);margin:0 auto;padding:0 clamp(16px,3vw,30px) 26px;
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    color:#6f8492;font:10px/1.6 var(--sans);
+  }
+  .page-foot p{margin:0}
+  .page-foot b{color:#a9bcc8;font-weight:600}
+  .page-foot a{color:#a9bcc8;text-decoration:none;border-bottom:1px solid rgba(169,188,200,.25)}
+  .page-foot a:hover{color:#fff;border-color:var(--brass)}
+
+  @media (max-width:1080px){
+    .arena{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:18px}
+    .board-column{width:min(100%,640px);margin-inline:auto}
+    .panel{width:min(100%,640px);margin-inline:auto;grid-template-columns:1fr 1fr}
+    .panel .status-card,.panel .records-card{min-width:0}
+    .panel .actions-card{grid-column:span 2}
+    .panel .foot-note{grid-column:span 2}
+  }
+  @media (max-width:720px){
+    .topbar{padding:10px 14px}
+    .brand b{font-size:12px}
+    .brand small{font-size:7px;letter-spacing:.16em}
+    .brand-mark{width:32px;height:32px;flex-basis:32px;font-size:17px}
+    .top-actions .btn span{display:none}
+    .top-actions .btn{width:32px;padding:0}
+    .arena{padding:12px 10px 28px;gap:14px}
+    .board-column{gap:7px}
+    .board-shell{padding:6px}
+    .seat{padding:6px 8px;gap:8px}
+    .seat-avatar{flex-basis:28px;width:28px;height:28px}
+    .seat-avatar svg{width:20px;height:20px}
+    .seat-name b{font-size:12.5px}
+    .seat-sub{font-size:9px}
+    .panel{grid-template-columns:minmax(0,1fr)}
+    .panel .actions-card,.panel .foot-note{grid-column:auto}
+    .status-title{font-size:16.5px}
+    .eval{padding:6px 8px;gap:7px}
+    .setup{padding:18px 15px}
+    .setup h2{font-size:26px}
+    .lvl{grid-template-columns:24px minmax(0,1fr) auto;padding:8px 9px;gap:8px}
+    .page-foot{padding:0 14px 22px}
+    .toast{width:max-content;max-width:calc(100vw - 32px);text-align:center}
+  }
+  @media (max-width:380px){
+    .top-actions{gap:5px}
+    .seat-adv{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+<symbol id="ic-mine" viewBox="0 0 100 100">
+  <g stroke="currentColor" stroke-width="7" stroke-linecap="round">
+    <path d="M50 8v84M8 50h84M20 20l60 60M80 20 20 80"/>
+  </g>
+  <circle cx="50" cy="50" r="24" fill="currentColor"/>
+  <circle cx="43" cy="43" r="6.5" fill="#fff" opacity=".55"/>
+</symbol>
+<symbol id="ic-flag" viewBox="0 0 100 100">
+  <path d="M30 86V16" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+  <path d="M36 20h44l-9 13 9 13H36z" fill="currentColor"/>
+  <path d="M14 86h44" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+</symbol>
+<symbol id="ic-flag-mode" viewBox="0 0 24 24">
+  <path d="M6 21V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M7 5h11l-2.5 3.5L18 12H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+</symbol>
+<symbol id="ic-bomb" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="4.5"/>
+  <circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>
+  <g stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+    <path d="M50 12v76M12 50h76M24 24l52 52M76 24 24 76"/>
+  </g>
+</symbol>
+<symbol id="ic-player" viewBox="0 0 24 24">
+  <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  <path d="M4 21c.6-4 3.8-6.5 8-6.5s7.4 2.5 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+</defs></svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="XenConsept kütüphanesine dön">
+    <span class="brand-mark" aria-hidden="true">∑</span>
+    <span>
+      <small>XenConsept · Digital Library</small>
+      <b>Mayın Tarlası</b>
+    </span>
+  </a>
+  <div class="top-actions">
+    <button type="button" class="btn btn--icon" id="btnSound" aria-pressed="true" aria-label="Sesi kapat" title="Ses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+    </button>
+    <button type="button" class="btn" id="btnNewTop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Yeni oyun</span>
+    </button>
+  </div>
+</header>
+
+<main class="arena">
+  <section class="table" aria-label="Mayın tarlası">
+    <div class="board-column">
+      <div class="seat" id="seatTop">
+        <span class="seat-avatar" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#ic-mine"/></svg></span>
+        <div class="seat-main">
+          <div class="seat-name"><b id="levelName">Mayın Tarlası</b><span id="levelTag">orta</span></div>
+          <div class="seat-sub">
+            <span id="levelSub">12×12 · 24 mayın</span>
+            <span class="seat-adv" id="flagLeft"></span>
+          </div>
+        </div>
+        <span class="turn-flag">oyunda</span>
+      </div>
+
+      <div class="board-shell" id="boardShell">
+        <div class="board" id="board" role="grid" aria-label="Mayın tarlası tahtası"></div>
+        <div class="verdict" id="verdict" hidden>
+          <p class="verdict-kicker">Oyun sonu</p>
+          <h3 id="verdictTitle">Temizledin!</h3>
+          <p id="verdictText">—</p>
+          <div class="verdict-actions">
+            <button type="button" class="btn btn--brass" id="verdictNew">Yeni oyun</button>
+            <button type="button" class="btn quiet" id="verdictClose">Tahtayı incele</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="eval" aria-label="Açılan kare oranı">
+        <span class="eval-label">Açılan</span>
+        <div class="eval-track"><div class="eval-fill" id="evalFill"></div></div>
+        <span class="eval-num" id="evalNum">0/0</span>
+      </div>
+
+      <div class="seat" id="seatBottom">
+        <span class="seat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-player"/></svg></span>
+        <div class="seat-main">
+          <div class="seat-name"><b id="youName">Sen</b><span id="youTag">oyuncu</span></div>
+          <div class="seat-sub">
+            <span id="youSub">Yerel profil · insan</span>
+            <span class="seat-adv" id="youBest"></span>
+          </div>
+        </div>
+        <span class="turn-flag">sende</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Oyun paneli">
+    <section class="card status-card">
+      <div class="status">
+        <p class="status-title" id="statusTitle"><span class="dot" id="turnDot"></span><span id="statusText">Başlamaya hazır</span></p>
+        <p class="status-sub" id="statusSub">Tahta kurulumu için bir zorluk seçin.</p>
+        <div class="status-meta">
+          <span class="chip" id="chipTime">süre <b>00:00</b></span>
+          <span class="chip" id="chipMines">mayın <b>—</b></span>
+          <span class="chip chip--brass" id="chipLevel">seviye <b>—</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card records-card">
+      <div class="card-head">
+        <span class="card-title">En iyi süreler</span>
+        <span class="card-meta" id="recordsMeta">yerel</span>
+      </div>
+      <table class="records" id="recordsTable">
+        <tbody>
+          <tr data-rec="easy"><td>Kolay · 9×9</td><td class="dash">—</td></tr>
+          <tr data-rec="medium"><td>Orta · 12×12</td><td class="dash">—</td></tr>
+          <tr data-rec="hard"><td>Zor · 16×16</td><td class="dash">—</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card rules-card" id="rulesCard" hidden>
+      <div class="card-head">
+        <span class="card-title">Nasıl oynanır</span>
+        <span class="card-meta">kısa not</span>
+      </div>
+      <div class="rules">
+        <p><b>Sol tık</b> bir kareyi açar. İlk açtığın kare her zaman güvenlidir; mayınlar ondan sonra yerleşir.</p>
+        <p><b>Sağ tık</b> (dokunmatikte basılı tut) kareyi bayrakla işaretler. <b>Bayrak modu</b> açıkken sol tık da bayrak koyar.</p>
+        <p>Açılan sayı, komşu sekiz karede kaç mayın olduğunu söyler. Sayıya tekrar tıklamak, bayraklar doğruysa çevresini açar.</p>
+      </div>
+    </section>
+
+    <section class="card actions-card">
+      <div class="actions">
+        <button type="button" class="btn" id="btnFlagMode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 21V4"/><path d="M7 5h11l-2.5 3.5L18 12H7z"/></svg>
+          Bayrak modu
+        </button>
+        <button type="button" class="btn" id="btnHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>
+          İpucu
+        </button>
+        <button type="button" class="btn" id="btnRules" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+          Nasıl oynanır
+        </button>
+        <button type="button" class="btn" id="btnReset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+          Kayıtları sıfırla
+        </button>
+        <button type="button" class="btn btn--wide" id="btnNew">Yeni oyun kur</button>
+      </div>
+    </section>
+
+    <p class="foot-note">Oyun tarayıcında çalışır; harici servis veya hesap kullanılmaz. Kayıtlar yalnızca bu tarayıcıda saklanır. <a href="index.html">Kütüphaneye dön</a></p>
+  </aside>
+</main>
+
+<footer class="page-foot">
+  <p><b>XenConsept · Mayın Tarlası</b><br>Tahta, sayaç ve kayıtlar tek dosyada.<br><span class="foot-credit">XenScript</span></p>
+  <p>Üç zorluk · güvenli ilk tıklama, bayrak ve ipucu destekli<br>Hedef: mayınlara basmadan tüm güvenli kareleri açmak.</p>
+</footer>
+
+<div class="veil" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <div class="setup">
+    <p class="setup-kicker">Yeni oyun</p>
+    <h2 id="setupTitle">Tarlaya in</h2>
+    <p class="setup-lede">Zorluğu seç, ilk kareyi aç. İlk tıklaman her zaman güvenlidir; mayınlar ondan sonra tarlaya gizlenir. Sayıları okuyup bayraklarla işaretleyerek tarlayı temizle.</p>
+
+    <div class="profile-field">
+      <label class="profile-label" for="playerName">Oyuncu adı <span>yerel profil</span></label>
+      <input class="profile-input" id="playerName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="Örn. Deniz" aria-describedby="profileNote">
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">Zorluk <span id="levelHint">dengeli tarla</span></div>
+      <div class="level-grid" role="group" aria-label="Zorluk seviyesi">
+        <button type="button" class="lvl" data-level="easy" aria-pressed="false">
+          <span class="lvl-pips" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><b>Kolay</b><small>Isınma turu; 9×9 tarla, 10 mayın.</small></span>
+          <span class="lvl-tag">9×9 · 10</span>
+        </button>
+        <button type="button" class="lvl is-on" data-level="medium" aria-pressed="true">
+          <span class="lvl-pips" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><b>Orta</b><small>Dikkat ister; 12×12 tarla, 24 mayın.</small></span>
+          <span class="lvl-tag">12×12 · 24</span>
+        </button>
+        <button type="button" class="lvl" data-level="hard" aria-pressed="false">
+          <span class="lvl-pips" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><b>Zor</b><small>Sabır ve mantık; 16×16 tarla, 40 mayın.</small></span>
+          <span class="lvl-tag">16×16 · 40</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="setup-start">
+      <button type="button" class="btn btn--brass" id="startGame">Oyunu başlat</button>
+      <button type="button" class="btn" id="setupCancel" hidden>Vazgeç</button>
+    </div>
+    <p class="setup-note" id="profileNote">Adın, zorluk ve en iyi sürelerin yalnızca bu tarayıcıda saklanır; şifre veya sunucu hesabı yoktur. <b>İpucu</b> düğmesi güvenli bir kare açar, ancak o tur rekor sayılmaz. Sayıya tıklamak, bayrakların doğruysa çevresini açar.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+
+  const LEVELS = {
+    easy:   { name: 'kolay', n: 9,  mines: 10, label: '9×9 · 10 mayın' },
+    medium: { name: 'orta',  n: 12, mines: 24, label: '12×12 · 24 mayın' },
+    hard:   { name: 'zor',   n: 16, mines: 40, label: '16×16 · 40 mayın' },
+  };
+
+  const APP = {
+    level: 'medium', n: 12, mines: 24,
+    running: false, over: false, won: false, started: false,
+    cells: [], flags: 0, revealed: 0,
+    t0: 0, elapsed: 0, timer: 0,
+    hintUsed: false, sound: true, flagMode: false,
+    boom: -1, wonFocus: -1,
+    suppressClick: 0, longPress: 0, longFired: false,
+  };
+  const SETUP = { level: 'medium' };
+  const PROFILE_KEY = 'xenconsept.minesweeper.v1';
+  const PROFILE = { name: '', level: 'medium', best: {} };
+
+  /* ---------- Profil ve kayıtlar ---------- */
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      PROFILE.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
+      PROFILE.level = LEVELS[data.level] ? data.level : 'medium';
+      PROFILE.best = {};
+      if (data.best && typeof data.best === 'object') {
+        for (const key of Object.keys(LEVELS)) {
+          const v = Number(data.best[key]);
+          if (Number.isFinite(v) && v > 0) PROFILE.best[key] = v;
+        }
+      }
+      APP.level = PROFILE.level;
+      SETUP.level = PROFILE.level;
+    } catch (err) { /* depolama kapalı olabilir */ }
+  }
+
+  function saveProfile() {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({
+        name: PROFILE.name, level: PROFILE.level, best: PROFILE.best,
+      }));
+    } catch (err) { /* depolama kapalı olabilir */ }
+  }
+
+  /* ---------- Ses ---------- */
+  let audio = null;
+  function sound(kind) {
+    if (!APP.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const t = audio.currentTime;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const map = { open: 420, flag: 300, boom: 110, win: 520, hint: 360 };
+      const base = map[kind] || 300;
+      osc.type = kind === 'boom' ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * (kind === 'boom' ? 0.45 : 0.7), t + (kind === 'boom' ? 0.28 : 0.09));
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(kind === 'boom' ? 0.12 : 0.06, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'boom' ? 0.32 : 0.16));
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    } catch (err) { /* ses desteklenmiyor */ }
+  }
+
+  /* ---------- Bildirim ---------- */
+  let toastTimer = 0;
+  function toast(text, ms = 2400) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => el.classList.remove('is-on'), ms);
+  }
+
+  /* ---------- Tahta ---------- */
+  const boardEl = $('board');
+  const boardShell = $('boardShell');
+
+  const idx = (r, c) => r * APP.n + c;
+
+  function neighbors(i) {
+    const n = APP.n;
+    const r = Math.floor(i / n);
+    const c = i % n;
+    const out = [];
+    for (let dr = -1; dr <= 1; dr += 1) {
+      for (let dc = -1; dc <= 1; dc += 1) {
+        if (!dr && !dc) continue;
+        const rr = r + dr;
+        const cc = c + dc;
+        if (rr >= 0 && rr < n && cc >= 0 && cc < n) out.push(rr * n + cc);
+      }
+    }
+    return out;
+  }
+
+  function resetCells() {
+    const total = APP.n * APP.n;
+    APP.cells = new Array(total);
+    for (let i = 0; i < total; i += 1) {
+      APP.cells[i] = { mine: false, adj: 0, rev: false, flag: false };
+    }
+    APP.flags = 0;
+    APP.revealed = 0;
+    APP.boom = -1;
+    APP.wonFocus = -1;
+    APP.started = false;
+    APP.hintUsed = false;
+  }
+
+  function placeMines(safe) {
+    const n = APP.n;
+    const total = n * n;
+    const forbidden = new Set([safe].concat(neighbors(safe)));
+    let pool = [];
+    for (let i = 0; i < total; i += 1) if (!forbidden.has(i)) pool.push(i);
+    if (pool.length < APP.mines) {
+      pool = [];
+      for (let i = 0; i < total; i += 1) if (i !== safe) pool.push(i);
+    }
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    for (let k = 0; k < APP.mines; k += 1) APP.cells[pool[k]].mine = true;
+    for (let i = 0; i < total; i += 1) {
+      if (APP.cells[i].mine) continue;
+      let c = 0;
+      for (const nb of neighbors(i)) if (APP.cells[nb].mine) c += 1;
+      APP.cells[i].adj = c;
+    }
+  }
+
+  function buildBoardDOM() {
+    const total = APP.n * APP.n;
+    let html = '';
+    for (let i = 0; i < total; i += 1) {
+      const r = Math.floor(i / APP.n);
+      const c = i % APP.n;
+      html += `<button type="button" class="cell" data-i="${i}" aria-label="${String.fromCharCode(65 + c)}${r + 1}, kapalı"></button>`;
+    }
+    boardEl.style.setProperty('--n', String(APP.n));
+    boardEl.innerHTML = html;
+    boardEl.classList.remove('is-won', 'is-lost');
+  }
+
+  function cellLabel(i) {
+    const cell = APP.cells[i];
+    const r = Math.floor(i / APP.n);
+    const c = i % APP.n;
+    const pos = `${String.fromCharCode(65 + c)}${r + 1}`;
+    if (cell.rev) return cell.mine ? `${pos}, mayın` : (cell.adj ? `${pos}, ${cell.adj}` : `${pos}, boş`);
+    if (cell.flag) return `${pos}, bayraklı`;
+    return `${pos}, kapalı`;
+  }
+
+  function cellContent(i) {
+    const cell = APP.cells[i];
+    const wrong = APP.over && !APP.won && cell.flag && !cell.mine;
+    if (cell.rev) {
+      if (cell.mine) return '<svg class="mine-ic" viewBox="0 0 100 100" aria-hidden="true"><use href="#ic-mine"/></svg>';
+      if (cell.adj > 0) return String(cell.adj);
+      return '';
+    }
+    if (cell.flag) return '<svg class="flag-ic" viewBox="0 0 100 100" aria-hidden="true"><use href="#ic-flag"/></svg>';
+    if (APP.over && !APP.won && cell.mine) return '<svg class="mine-ic" viewBox="0 0 100 100" aria-hidden="true"><use href="#ic-mine"/></svg>';
+    if (wrong) return '<svg class="flag-ic" viewBox="0 0 100 100" aria-hidden="true"><use href="#ic-flag"/></svg>';
+    return '';
+  }
+
+  function paintCell(i, el) {
+    const cell = APP.cells[i];
+    const btn = el || boardEl.children[i];
+    if (!btn) return;
+    const wrong = APP.over && !APP.won && cell.flag && !cell.mine;
+    const showMine = cell.rev && cell.mine;
+    const showBoom = i === APP.boom;
+    const classList = ['cell'];
+    if (cell.rev) classList.push('is-rev');
+    if (cell.rev && !cell.mine && cell.adj > 0) classList.push('is-num', `n${Math.min(8, cell.adj)}`);
+    if (cell.flag && !cell.rev) classList.push('is-flag');
+    if (showMine) classList.push('is-mine');
+    if (showBoom) classList.push('is-boom');
+    if (wrong) classList.push('is-wrong');
+    if (APP.over && !APP.won && !cell.rev && !cell.flag && cell.mine) classList.push('is-mine');
+    btn.className = classList.join(' ');
+    btn.innerHTML = cellContent(i);
+    btn.setAttribute('aria-label', cellLabel(i));
+    btn.setAttribute('aria-pressed', cell.flag && !cell.rev ? 'true' : 'false');
+  }
+
+  function paintAll() {
+    for (let i = 0; i < APP.cells.length; i += 1) paintCell(i);
+  }
+
+  /* ---------- Oyun akışı ---------- */
+  function stopTimer() {
+    clearInterval(APP.timer);
+    APP.timer = 0;
+  }
+
+  function startTimer() {
+    APP.t0 = Date.now() - APP.elapsed;
+    stopTimer();
+    APP.timer = window.setInterval(() => {
+      APP.elapsed = Math.floor((Date.now() - APP.t0) / 1000);
+      renderClock();
+    }, 250);
+  }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function renderClock() {
+    $('chipTime').innerHTML = `süre <b>${fmtTime(APP.elapsed)}</b>`;
+  }
+
+  function newGame(level) {
+    stopTimer();
+    APP.level = level;
+    const cfg = LEVELS[level];
+    APP.n = cfg.n;
+    APP.mines = cfg.mines;
+    APP.running = true;
+    APP.over = false;
+    APP.won = false;
+    APP.elapsed = 0;
+    resetCells();
+    buildBoardDOM();
+    $('verdict').hidden = true;
+    render();
+    toast(`Yeni tarla: ${cfg.label}. İlk kareyi aç.`);
+  }
+
+  function ensureStarted(safe) {
+    if (APP.started) return;
+    APP.started = true;
+    placeMines(safe);
+    startTimer();
+  }
+
+  function floodReveal(start) {
+    const stack = [start];
+    const opened = [];
+    while (stack.length) {
+      const i = stack.pop();
+      const cell = APP.cells[i];
+      if (cell.rev || cell.flag) continue;
+      cell.rev = true;
+      APP.revealed += 1;
+      opened.push(i);
+      if (cell.adj === 0 && !cell.mine) {
+        for (const nb of neighbors(i)) {
+          if (!APP.cells[nb].rev && !APP.cells[nb].flag) stack.push(nb);
+        }
+      }
+    }
+    return opened;
+  }
+
+  function revealCell(i) {
+    if (!APP.running || APP.over) return;
+    if (i < 0 || i >= APP.cells.length) return;
+    const cell = APP.cells[i];
+    if (cell.rev || cell.flag) return;
+    ensureStarted(i);
+    if (cell.mine) {
+      cell.rev = true;
+      APP.boom = i;
+      lose(i);
+      return;
+    }
+    const before = APP.revealed;
+    const opened = floodReveal(i);
+    for (const k of opened) paintCell(k);
+    if (APP.revealed !== before) sound('open');
+    checkWin();
+    render();
+  }
+
+  function toggleFlag(i) {
+    if (!APP.running || APP.over) return;
+    if (i < 0 || i >= APP.cells.length) return;
+    const cell = APP.cells[i];
+    if (cell.rev) return;
+    if (!cell.flag && APP.flags >= APP.mines) {
+      toast('Tüm bayraklar yerleşti. Önce bir bayrağı kaldır.');
+      return;
+    }
+    cell.flag = !cell.flag;
+    APP.flags += cell.flag ? 1 : -1;
+    sound('flag');
+    paintCell(i);
+    renderStatus();
+    renderSeats();
+  }
+
+  function chord(i) {
+    if (!APP.running || APP.over) return;
+    const cell = APP.cells[i];
+    if (!cell.rev || cell.mine || cell.adj <= 0) return;
+    const nbs = neighbors(i);
+    let flags = 0;
+    for (const nb of nbs) if (APP.cells[nb].flag && !APP.cells[nb].rev) flags += 1;
+    if (flags !== cell.adj) {
+      toast('Bayrak sayısı tutmuyor; çevre açılmadı.', 1500);
+      return;
+    }
+    let hitMine = -1;
+    for (const nb of nbs) {
+      const c = APP.cells[nb];
+      if (c.flag || c.rev) continue;
+      if (c.mine) { hitMine = nb; break; }
+    }
+    if (hitMine >= 0) {
+      APP.cells[hitMine].rev = true;
+      APP.boom = hitMine;
+      lose(hitMine);
+      return;
+    }
+    for (const nb of nbs) {
+      const c = APP.cells[nb];
+      if (!c.flag && !c.rev) {
+        const opened = floodReveal(nb);
+        for (const k of opened) paintCell(k);
+      }
+    }
+    sound('open');
+    checkWin();
+    render();
+  }
+
+  function checkWin() {
+    const safeTotal = APP.n * APP.n - APP.mines;
+    if (APP.revealed < safeTotal) return;
+    APP.won = true;
+    APP.over = true;
+    APP.running = false;
+    stopTimer();
+    for (const cell of APP.cells) {
+      if (cell.mine && !cell.flag) { cell.flag = true; }
+    }
+    APP.flags = APP.mines;
+    let recordNote = '';
+    if (!APP.hintUsed) {
+      const prev = PROFILE.best[APP.level];
+      if (!prev || APP.elapsed < prev) {
+        PROFILE.best[APP.level] = APP.elapsed;
+        saveProfile();
+        recordNote = ' Yeni rekor!';
+      }
+    } else {
+      recordNote = ' İpucu kullanıldığı için rekor sayılmadı.';
+    }
+    paintAll();
+    sound('win');
+    $('verdictTitle').textContent = 'Temizledin!';
+    $('verdictText').textContent = `${LEVELS[APP.level].label} tarla ${fmtTime(APP.elapsed)} sürede temizlendi.${recordNote}`;
+    $('verdict').hidden = false;
+    boardEl.classList.add('is-won');
+  }
+
+  function lose(boomIdx) {
+    APP.over = true;
+    APP.running = false;
+    APP.won = false;
+    stopTimer();
+    sound('boom');
+    boardEl.classList.add('is-lost');
+    $('verdictTitle').textContent = 'Mayına bastın.';
+    $('verdictText').textContent = `${APP.revealed}/${APP.n * APP.n - APP.mines} güvenli kare açılmıştı. ${fmtTime(APP.elapsed)} sürede oyun bitti. Tekrar dene.`;
+    $('verdict').hidden = false;
+    paintAll();
+    render();
+  }
+
+  function useHint() {
+    if (!APP.running || APP.over) return;
+    const safe = [];
+    for (let i = 0; i < APP.cells.length; i += 1) {
+      const c = APP.cells[i];
+      if (!c.rev && !c.flag) safe.push(i);
+    }
+    if (!safe.length) return;
+    let pick = null;
+    if (!APP.started) {
+      pick = safe[Math.floor(Math.random() * safe.length)];
+    } else {
+      const candidates = safe.filter((i) => !APP.cells[i].mine);
+      if (!candidates.length) return;
+      // önce açtığı kareye komşu güvenli kareleri tercih et
+      const near = candidates.filter((i) => neighbors(i).some((nb) => APP.cells[nb].rev));
+      const pool = near.length ? near : candidates;
+      pick = pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (!APP.hintUsed) {
+      APP.hintUsed = true;
+      toast('İpucu kullanıldı; bu tur rekor sayılmaz.', 1800);
+    }
+    sound('hint');
+    revealCell(pick);
+  }
+
+  /* ---------- Arayüz ---------- */
+  function renderSeats() {
+    const cfg = LEVELS[APP.level];
+    $('levelName').textContent = 'Mayın Tarlası';
+    $('levelTag').textContent = cfg.name;
+    $('levelSub').textContent = cfg.label;
+    const left = APP.mines - APP.flags;
+    $('flagLeft').textContent = APP.running || APP.over ? `bayrak ${APP.flags}/${APP.mines} · kalan ${left}` : '';
+    $('youName').textContent = PROFILE.name || 'Sen';
+    $('youSub').textContent = PROFILE.name ? 'Yerel profil · insan' : 'İnsan oyuncu';
+    const best = PROFILE.best[APP.level];
+    $('youBest').textContent = best ? `en iyi ${fmtTime(best)}` : '';
+    const top = $('seatTop');
+    const bottom = $('seatBottom');
+    top.classList.toggle('is-turn', APP.running);
+    top.classList.toggle('is-win', APP.over && APP.won);
+    top.classList.toggle('is-loss', APP.over && !APP.won);
+    bottom.classList.toggle('is-win', APP.over && APP.won);
+    bottom.classList.toggle('is-loss', APP.over && !APP.won);
+  }
+
+  function renderStatus() {
+    const title = $('statusText');
+    const sub = $('statusSub');
+    const dot = $('turnDot');
+    dot.className = 'dot';
+    if (!APP.running && !APP.over) {
+      title.textContent = 'Başlamaya hazır';
+      sub.textContent = 'Tahta kurulumu için bir zorluk seçin.';
+      dot.classList.add('is-idle');
+    } else if (APP.over && APP.won) {
+      title.textContent = 'Tarla temiz!';
+      sub.textContent = `${APP.revealed} güvenli kare açıldı, süre ${fmtTime(APP.elapsed)}.`;
+    } else if (APP.over && !APP.won) {
+      title.textContent = 'Mayına bastın';
+      sub.textContent = 'Kırmızı kare patlayan mayını gösteriyor. Yeni oyunla tekrar dene.';
+      dot.classList.add('is-check');
+    } else if (!APP.started) {
+      title.textContent = 'İlk kareyi aç';
+      sub.textContent = 'İlk tıklaman her zaman güvenlidir; mayınlar ondan sonra yerleşir.';
+      dot.classList.add('is-brass');
+    } else {
+      title.textContent = 'Tarlayı temizle';
+      sub.textContent = 'Sayıları oku, bayrak koy; sayıya tekrar tıklayınca çevresini açar.';
+      dot.classList.add('is-brass');
+    }
+    $('chipMines').innerHTML = `mayın <b>${APP.mines - APP.flags}</b>`;
+    $('chipLevel').innerHTML = `seviye <b>${LEVELS[APP.level].name}</b>`;
+    renderClock();
+  }
+
+  function renderProgress() {
+    const safeTotal = APP.running || APP.over ? APP.n * APP.n - APP.mines : 0;
+    const pct = safeTotal ? (APP.revealed / safeTotal) * 100 : 0;
+    $('evalFill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    $('evalNum').textContent = safeTotal ? `${APP.revealed}/${safeTotal}` : '0/0';
+    $('evalNum').title = 'Açılan güvenli kare / toplam güvenli kare';
+  }
+
+  function renderRecords() {
+    document.querySelectorAll('#recordsTable tr[data-rec]').forEach((tr) => {
+      const key = tr.dataset.rec;
+      const cell = tr.lastElementChild;
+      const best = PROFILE.best[key];
+      cell.textContent = best ? fmtTime(best) : '—';
+      cell.className = best ? '' : 'dash';
+      tr.classList.toggle('is-current', key === APP.level && APP.running);
+    });
+  }
+
+  function renderButtons() {
+    const fm = $('btnFlagMode');
+    fm.classList.toggle('is-on', APP.flagMode);
+    fm.setAttribute('aria-pressed', String(APP.flagMode));
+    $('btnHint').disabled = !APP.running || APP.over;
+    const hasRecords = Object.keys(PROFILE.best).length > 0;
+    $('btnReset').disabled = !hasRecords;
+  }
+
+  function render() {
+    renderSeats();
+    renderStatus();
+    renderProgress();
+    renderRecords();
+    renderButtons();
+  }
+
+  /* ---------- Kurulum ---------- */
+  function syncSetup() {
+    document.querySelectorAll('[data-level]').forEach((b) => {
+      const on = b.dataset.level === SETUP.level;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $('levelHint').textContent = SETUP.level === 'easy'
+      ? 'rahat başlangıç'
+      : SETUP.level === 'hard' ? 'yoğun tarla' : 'dengeli tarla';
+  }
+
+  function openSetup() {
+    SETUP.level = APP.level;
+    $('playerName').value = PROFILE.name;
+    syncSetup();
+    $('setupCancel').hidden = !(APP.running || APP.over);
+    $('setup').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSetup() {
+    $('setup').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function startGame() {
+    const typed = $('playerName').value.replace(/\s+/g, ' ').trim().slice(0, 24);
+    PROFILE.name = typed;
+    PROFILE.level = SETUP.level;
+    saveProfile();
+    closeSetup();
+    newGame(SETUP.level);
+  }
+
+  /* ---------- Etkileşim ---------- */
+  function cellIndexFromEvent(event) {
+    const btn = event.target.closest('.cell');
+    if (!btn) return -1;
+    return Number(btn.dataset.i);
+  }
+
+  boardEl.addEventListener('click', (event) => {
+    if (Date.now() < APP.suppressClick) return;
+    if (!APP.running || APP.over) return;
+    const i = cellIndexFromEvent(event);
+    if (i < 0) return;
+    const cell = APP.cells[i];
+    if (APP.flagMode) {
+      if (cell.rev) { chord(i); return; }
+      toggleFlag(i);
+      return;
+    }
+    if (cell.rev) { chord(i); return; }
+    if (cell.flag) return;
+    revealCell(i);
+  });
+
+  boardEl.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    if (!APP.running || APP.over) return;
+    const i = cellIndexFromEvent(event);
+    if (i < 0) return;
+    if (APP.cells[i].rev) return;
+    toggleFlag(i);
+  });
+
+  boardEl.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    if (!APP.running || APP.over) return;
+    const i = cellIndexFromEvent(event);
+    if (i < 0) return;
+    APP.longFired = false;
+    clearTimeout(APP.longPress);
+    APP.longPress = window.setTimeout(() => {
+      APP.longFired = true;
+      if (APP.running && !APP.over && !APP.cells[i].rev) toggleFlag(i);
+      APP.suppressClick = Date.now() + 450;
+      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (err) { /* yok */ } }
+    }, 420);
+  });
+
+  const cancelLong = () => { clearTimeout(APP.longPress); };
+  boardEl.addEventListener('pointerup', cancelLong);
+  boardEl.addEventListener('pointercancel', cancelLong);
+  boardEl.addEventListener('pointerleave', cancelLong);
+
+  boardEl.addEventListener('keydown', (event) => {
+    if (event.key && event.key.toLowerCase() === 'f') {
+      const i = cellIndexFromEvent(event);
+      if (i >= 0 && APP.running && !APP.over && !APP.cells[i].rev) {
+        event.preventDefault();
+        toggleFlag(i);
+      }
+    }
+  });
+
+  /* ---------- Düğmeler ---------- */
+  document.querySelectorAll('[data-level]').forEach((btn) => {
+    btn.addEventListener('click', () => { SETUP.level = btn.dataset.level; syncSetup(); });
+  });
+  $('startGame').addEventListener('click', startGame);
+  $('setupCancel').addEventListener('click', () => { if (APP.running || APP.over) closeSetup(); });
+  $('btnNew').addEventListener('click', openSetup);
+  $('btnNewTop').addEventListener('click', openSetup);
+  $('verdictNew').addEventListener('click', openSetup);
+  $('verdictClose').addEventListener('click', () => { $('verdict').hidden = true; });
+  $('btnHint').addEventListener('click', useHint);
+  $('btnFlagMode').addEventListener('click', () => {
+    APP.flagMode = !APP.flagMode;
+    renderButtons();
+    toast(APP.flagMode ? 'Bayrak modu açık: sol tık bayrak koyar.' : 'Bayrak modu kapalı.', 1600);
+  });
+  $('btnRules').addEventListener('click', () => {
+    const card = $('rulesCard');
+    card.hidden = !card.hidden;
+    $('btnRules').setAttribute('aria-expanded', String(!card.hidden));
+    $('btnRules').classList.toggle('is-on', !card.hidden);
+  });
+  $('btnReset').addEventListener('click', () => {
+    PROFILE.best = {};
+    saveProfile();
+    render();
+    toast('En iyi süreler sıfırlandı.');
+  });
+  $('btnSound').addEventListener('click', () => {
+    APP.sound = !APP.sound;
+    const btn = $('btnSound');
+    btn.setAttribute('aria-pressed', String(APP.sound));
+    btn.setAttribute('aria-label', APP.sound ? 'Sesi kapat' : 'Sesi aç');
+    btn.innerHTML = APP.sound
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+    if (APP.sound) sound('open');
+    toast(APP.sound ? 'Ses açık.' : 'Ses kapalı.', 1300);
+  });
+  $('playerName').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); startGame(); }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (!$('setup').hidden && APP.running) { closeSetup(); event.preventDefault(); return; }
+    if (!$('verdict').hidden) { $('verdict').hidden = true; event.preventDefault(); }
+  });
+
+  /* ---------- Başlangıç ---------- */
+  loadProfile();
+  $('playerName').value = PROFILE.name;
+  syncSetup();
+  // ilk açılışta boş tahta göster (kurulum arkasında)
+  APP.n = LEVELS[APP.level].n;
+  APP.mines = LEVELS[APP.level].mines;
+  resetCells();
+  buildBoardDOM();
+  paintAll();
+  render();
+  $('setup').hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  window.__mines = {
+    APP, LEVELS, PROFILE,
+    newGame, revealCell, toggleFlag, chord, useHint,
+    getCell: (i) => APP.cells[i],
+    neighbors,
+    repaint: paintAll,
+    load(level) { closeSetup(); newGame(level); },
+  };
+})();
+</script>
+</body>
+</html>
