@@ -94,7 +94,7 @@
   width: fit-content;
   margin: 50px auto 20px;
   padding: 5px 100px;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow:
     inset 0 0 0 3.5px var(--header-bg-base),
     inset 0 0 0 4px gold;
@@ -311,7 +311,7 @@
     .volume::before { top: 1px; }
     .volume::after { bottom: 1px; }
 
-    /* Sırt renkleri (yeni kitap eklerken sınıf verin) */
+    /* Sırt renkleri */
     .book--green  { --spine-dark: #06170f; --spine-mid: #14463a; --spine-light: rgba(58, 138, 114, .55); }
     .book--blue   { --spine-dark: #0a1726; --spine-mid: #223c58; --spine-light: rgba(80, 134, 175, .55); }
     .book--brown  { --spine-dark: #26140f; --spine-mid: #4f2c25; --spine-light: rgba(168, 110, 90, .52); }
@@ -324,6 +324,9 @@
 	.book--obsidian { --spine-dark: #090a0d; --spine-mid: #232730; --spine-light: rgba(115, 125, 145, .48); }
 	.book--ivory { --spine-dark: #38332a; --spine-mid: #7d7362; --spine-light: rgba(232, 222, 200, .62); }
 	.book--emerald { --spine-dark: #071c10; --spine-mid: #175230; --spine-light: rgba(68, 168, 108, .52); }
+	.book--teal     { --spine-dark: #072226; --spine-mid: #135a63; --spine-light: rgba(56, 178, 192, .56); }
+    .book--crimson  { --spine-dark: #330d09; --spine-mid: #852217; --spine-light: rgba(235, 92, 72, .55); }
+    .book--plum     { --spine-dark: #290c24; --spine-mid: #691e5b; --spine-light: rgba(204, 86, 182, .54); }
 
     .book-stage {
       position: absolute;
@@ -561,6 +564,13 @@
 	  <a class="book book--emerald" href="index12.html" data-layer-title="Dama" aria-label="Dama çalışma alanını aç">
         <span class="book-inner">
           <span class="book-panel"><span class="book-title">Dama</span></span>
+          <span class="volume">XenConsept</span>
+          <span class="book-panel"><span class="book-description">Oyun Salonu</span></span>
+        </span>
+      </a>
+	  <a class="book book--teal" href="index13.html" data-layer-title="Mayın Tarlası" aria-label="Mayın Tarlası çalışma alanını aç">
+        <span class="book-inner">
+          <span class="book-panel"><span class="book-title">Mayın Tarlası</span></span>
           <span class="volume">XenConsept</span>
           <span class="book-panel"><span class="book-description">Oyun Salonu</span></span>
         </span>
