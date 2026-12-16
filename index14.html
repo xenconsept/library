@@ -302,6 +302,7 @@
 
   /* ---------- Alt etiket ---------- */
   .tv-foot{
+    grid-column:1 / -1;             /* ekran + yan panelin altında, TV kasasının tüm genişliğinde */
     display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
     padding:0 clamp(4px,2vw,14px);
   }
@@ -401,27 +402,27 @@
   .room:fullscreen .screen{width:min(100%,calc((100vh - 240px) * 4 / 3))}
   .room:fullscreen .grille i{min-height:7px}
 
-  /* Masaüstünde TV, pencere yüksekliğine göre büyür: üstte ve altta 20px boşluk kalır.
-     (Ölçülen bağıntı: G<=1050 için H = 0.6*G + 61; G>1050 için H = 0.75*G - 98.)
-     Genişlik sığmazsa %100'e düşer; mobil tek sütun düzeninde uygulanmaz. */
-  @media (min-width:901px){
-    .tv{width:min(100%, calc((100svh + 58.1px) * 1.3333))}
-  }
-  @media (min-width:901px) and (max-height:736px){
-    .tv{width:min(100%, calc((100svh - 100.9px) * 1.6667))}
-  }
+  /* Masaüstünde TV'nin boyu JS ile BİR KEZ seçilir (initLayout/fitTv): görünür pencerenin
+     yüksekliğine 20px boşlukla sığar; genişlik sığmazsa %100'e düşer. Pencere yeniden
+     boyutlandırılmadıkça (sayfa kaydırılsa bile) değişmez. Mobil tek sütun düzeninde
+     uygulanmaz. */
 
   /* ---------- Gömülü (iframe) yerleşim ----------
-     Ana sayfa index14'ü bir katman iframe'i içinde açar; o iframe ana sayfanın bütün
-     yüksekliği kadar (ör. ~1965px) uzun olur. Bu yüzden sayfa 100svh'ye göre değil,
-     iframe'in ana pencerede GÖRÜNEN dilimine göre yerleşir (JS: initEmbed). */
-  html.is-embed, html.is-embed body{height:100%;min-height:0;overflow:hidden}
-  html.is-embed body{display:block;padding:0;position:relative}
+     Ana sayfa index14'ü bir katman iframe'i içinde açar. .room normal akışta kalır:
+     TV, iframe'in (dolayısıyla ana sayfanın) içinde sabit bir bloktur; sayfa kaydırılınca
+     TV de sayfayla birlikte kayar. Böylece TV'nin boyu, altındaki boşluk ve footer'ın
+     uzaklığı kaydırmayla değişmez. Boy yalnızca ana pencerenin görünür yüksekliğine göre
+     bir kez seçilir (JS: initLayout). --emb-top: katman kaydırılmış konumda açıldıysa
+     TV'yi o görünür dilime hizalar (bir kez, sabit). */
+  html.is-embed, html.is-embed body{height:auto;min-height:0;overflow:visible}
+  html.is-embed body{display:block;padding:0}
   html.is-embed .room{
-    position:absolute;left:0;top:0;width:100%;height:100%;
-    display:grid;place-items:center;
+    position:relative;left:auto;top:auto;right:auto;bottom:auto;
+    width:100%;height:auto;
+    display:grid;place-items:start center;align-content:start;
     padding:20px clamp(14px,3vw,40px);
-    overflow-y:auto;overflow-x:hidden;
+    margin-top:var(--emb-top, 0px);
+    overflow:visible;
   }
   html.is-embed:not(.is-fit) .room{visibility:hidden}
   html.is-embed .screen-bay{display:grid;place-items:center;min-height:0}
@@ -443,9 +444,6 @@
     html.is-embed .dial-label{margin-bottom:min(8px, calc(var(--fh, 700px) * .011))}
     html.is-embed .channels{gap:min(6px, calc(var(--fh, 700px) * .0085))}
     html.is-embed .ch{min-height:min(clamp(38px,5.2vw,46px), calc(var(--fh, 700px) * .072))}
-  }
-  @media (max-width:900px){
-    html.is-embed .room{place-items:start center}
   }
   .fit-probe{position:fixed;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:-1}
 
@@ -1176,6 +1174,10 @@
       APP.videoReady = true;
       clearTimeout(loadWatch);
       loadWatch = 0;
+      // Görüntü başladı: kanal geçişindeki kısa parazit patlaması da dahil her şeyi hemen kapat.
+      clearTimeout(burstTimer);
+      burstTimer = 0;
+      APP.burst = false;
       v.classList.add('is-on');
       paintStatic();
       paintChannels();
@@ -1193,6 +1195,17 @@
         hideOsd();
         paintStatic();
       }
+    });
+    // Kısa bir takılmadan sonra görüntü akışı kendiliğinden devam ederse 'playing' olayı her
+    // zaman yeniden gelmeyebilir; kareler ilerlemeye başlayınca paraziti mutlaka kaldır.
+    v.addEventListener('timeupdate', () => {
+      if (APP.state === 'playing' && APP.stall && !v.paused && !v.seeking && v.readyState >= 3) {
+        APP.stall = false;
+        paintStatic();
+      }
+    });
+    v.addEventListener('playing', () => {
+      if (APP.state === 'playing' && APP.stall) { APP.stall = false; paintStatic(); }
     });
     v.addEventListener('error', () => {
       if (!APP.nativeMode) return;
@@ -1334,151 +1347,209 @@
     // hls.js'i ve aktarma katmanını önceden yokla; TV siyah ekranda bekler, kanal düğmesine basılınca yayın başlar
     ensureHls();
     probeRelay();
-    initEmbed();
+    initLayout();
   }
 
-  /* ---------- Gömülü (iframe) uyum ----------
-     index14 ana sayfadaki katman iframe'inde açıldığında iframe ana sayfanın bütün
-     yüksekliği kadar uzun olur. Sabit bir .fit-probe (fixed; inset 0) IntersectionObserver
-     ile ana pencerede görünen dilimi bildirir (aynı köken olmasa, file:// olsa da).
-     .room o dilime taşınır; TV görünür dilimi 20px boşlukla doldurur. Ebeveyn sayfa
-     kaydırıldıkça dilim değişir, TV görünür alanda kalır. */
-  function initEmbed() {
-    let embedded = false;
-    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
-    if (!embedded) return;
-    const docEl = document.documentElement;
-    docEl.classList.add('is-embed');
+  /* ---------- Yerleşim: TV boyu bir kez seçilir ----------
+     TV'nin genişliği, görünür yüksekliğe (refH) 20px boşlukla sığacak şekilde ölçülür:
+     önce tahmini genişlikle başlanır, gerçek yükseklik ölçülüp genişlik birkaç adımda
+     düzeltilir. Bu hesap yalnızca açılışta ve pencere yeniden boyutlandığında yapılır;
+     sayfa kaydırılınca, görünür dilim değişince TV'nin boyu değişmez. */
+  function fitTv(refW, refH) {
     const room = document.querySelector('.room');
     const tv = els.tv;
     if (!room || !tv) return;
+    if (window.innerWidth < 901) {
+      tv.style.width = '';
+      tv.style.height = '';
+      document.documentElement.style.removeProperty('--fh');
+      return;
+    }
+    const cs = getComputedStyle(room);
+    const bs = getComputedStyle(document.body);
+    // Kenar boşlukları: gömülü kipte .room'da, tek başına sayfada body'dedir.
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) +
+      (parseFloat(bs.paddingLeft) || 0) + (parseFloat(bs.paddingRight) || 0);
+    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) +
+      (parseFloat(bs.paddingTop) || 0) + (parseFloat(bs.paddingBottom) || 0);
+    const availW = Math.max(160, Math.min(refW, room.clientWidth || refW) - padX);
+    const availH = Math.max(160, refH - padY);
+    tv.style.height = 'auto';
+    document.documentElement.style.setProperty('--fh', availH.toFixed(1) + 'px');
+    // Genişlik, yüksekliği görünür yüksekliğe sığan EN BÜYÜK değer olacak şekilde ikili
+    // aramayla bulunur (yükseklik genişlikle birlikte artar; tahmin bağıntısına gerek yok).
+    const measure = (w) => { tv.style.width = w + 'px'; tv.style.height = 'auto'; return tv.getBoundingClientRect().height; };
+    const maxW = Math.floor(availW);
+    let lo = 120, hi = maxW, best = 120;
+    if (measure(maxW) <= availH + 0.5) best = maxW;
+    else {
+      for (let i = 0; i < 22; i++) {
+        if (hi - lo <= 1) break;
+        const mid = Math.floor((lo + hi) / 2);
+        if (measure(mid) <= availH + 0.5) { best = mid; lo = mid; } else { hi = mid; }
+      }
+    }
+    let w = best;
+    let h = measure(w);
+    // Yalnızca yine de çok uzunsa kırp
+    if (h > availH + 0.5) tv.style.height = Math.floor(availH) + 'px';
+  }
+
+  /* ---------- Yerleşim: tek başına sayfa / katman (iframe) ----------
+     Tek başına: TV, pencere yüksekliğine göre bir kez ölçülür (pencere yeniden
+     boyutlandırılınca yenilenir).
+     Katman (iframe): ana sayfa index14'ü sayfanın içinde bir iframe olarak açar.
+     .room normal akışta kalır (bkz. CSS): TV sayfayla birlikte kayar. Boy, ana pencerenin
+     görünür yüksekliğine göre bir kez seçilir; açılış animasyonu sırasında dilim küçük
+     görünse bile en büyük (animasyon bitmiş) dilim esas alınır. Kaydırma olayları yalnızca
+     o ilk anda dilimi izlemek için kullanılır; sonrasında TV'nin boyuna dokunulmaz. */
+  function initLayout() {
+    let embedded = false;
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+    if (!embedded) {
+      fitTv(window.innerWidth, window.innerHeight);
+      let raf = 0;
+      window.addEventListener('resize', () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; fitTv(window.innerWidth, window.innerHeight); });
+      });
+      return;
+    }
+
+    const docEl = document.documentElement;
+    docEl.classList.add('is-embed');
+    const room = document.querySelector('.room');
+    if (!room) return;
+
+    // Aynı kökenli ana sayfada görünür yükseklik doğrudan okunur; değilse (ör. file://)
+    // outerHeight tahmini + IntersectionObserver ile ölçülen görünür dilim kullanılır.
+    let parentWin = null;
+    try {
+      if (window.parent && window.frameElement) { void window.parent.innerHeight; parentWin = window.parent; }
+    } catch (e) { parentWin = null; }
+    const sameOrigin = !!parentWin;
+
+    let refH = 0;        // TV'nin sığacağı görünür yükseklik
+    let sliceTop = 0;    // açılışta görünür dilimin iframe içindeki üstü
+    let bestH = 0;       // açılış penceresinde ölçülen en büyük dilim yüksekliği
+
+    function apply() {
+      if (!refH) return;
+      fitTv(window.innerWidth, refH);
+      const tvH = els.tv.getBoundingClientRect().height;
+      const cs = getComputedStyle(room);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const maxTop = Math.max(0, (window.innerHeight || 0) - (tvH + padY));
+      const top = Math.max(0, Math.min(Math.round(sliceTop), Math.round(maxTop)));
+      room.style.setProperty('--emb-top', top + 'px');
+      docEl.classList.add('is-fit');
+    }
+
+    function targetH() {
+      const boxH = window.innerHeight || 0;       // iframe'in kendi kutusu
+      let vh = 0;
+      if (sameOrigin) { try { vh = window.parent.innerHeight || 0; } catch (e) { vh = 0; } }
+      if (!vh) {
+        const oh = window.outerHeight || 0;
+        const est = oh > 0 ? Math.max(320, oh - 96) : 0;
+        vh = Math.max(est, bestH);
+      }
+      if (!vh || vh < 320) vh = boxH || 320;
+      return Math.min(boxH || vh, vh);
+    }
+
+    // Açılış animasyonu sırasında (dönüşüm/ölçek) dilim küçük görünebilir:
+    // en büyük dilimi (animasyon bittikten sonraki hâli) esas al.
+    function noteSlice(s) {
+      if (!s) return;
+      if (s.height > bestH + 0.5 || (Math.abs(s.height - bestH) <= 0.5 && s.top < sliceTop)) {
+        bestH = s.height;
+        sliceTop = s.top;
+      }
+    }
+
+    /* Aynı köken: çerçevenin ana pencerede görünen dilimi (iframe içi koordinatlar) */
+    function frameSlice() {
+      try {
+        const fe = window.frameElement;
+        if (!fe) return null;
+        const r = fe.getBoundingClientRect();
+        const pw = parentWin.innerWidth, ph = parentWin.innerHeight;
+        const l = Math.max(0, r.left), t = Math.max(0, r.top);
+        const rr = Math.min(pw, r.right), rb = Math.min(ph, r.bottom);
+        const w = rr - l, h = rb - t;
+        if (w < 60 || h < 60) return null;
+        return { left: l - r.left, top: t - r.top, width: w, height: h };
+      } catch (e) { return null; }
+    }
+
+    if (sameOrigin) {
+      const t0 = performance.now();
+      const sample = () => {
+        noteSlice(frameSlice());
+        if (performance.now() - t0 < 1400) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      refH = targetH();
+      apply();
+      // Pencere yeniden boyutlandı: yeni görünür yüksekliğe göre bir kez daha ölç (kaydırma değil)
+      let rafR = 0;
+      parentWin.addEventListener('resize', () => {
+        if (rafR) return;
+        rafR = requestAnimationFrame(() => {
+          rafR = 0;
+          noteSlice(frameSlice());
+          const nh = targetH();
+          if (!nh || Math.abs(nh - refH) < 1) return;
+          refH = nh;
+          apply();
+        });
+      });
+      return;
+    }
+
+    /* Farklı köken (ör. file://): sabit .fit-probe'un kesişimi görünür dilimi verir. */
+    if (typeof IntersectionObserver !== 'function') { refH = targetH(); apply(); return; }
     const probe = document.createElement('div');
     probe.className = 'fit-probe';
     probe.setAttribute('aria-hidden', 'true');
     document.body.appendChild(probe);
-
-    let sliceW = 0, sliceH = 0, sliceTop = 0, sliceLeft = 0, gotSlice = false;
-
-    function applyFit() {
-      if (!sliceW || !sliceH) return;
-      const cs = getComputedStyle(room);
-      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const availW = Math.max(160, sliceW - padX);
-      const availH = Math.max(160, sliceH - padY);
-      if (window.innerWidth >= 901) {
-        tv.style.height = 'auto';
-        docEl.style.setProperty('--fh', availH.toFixed(1) + 'px');
-        // İlk tahmin: ölçülen bağıntı H ≈ 0.6*G + 61 (G<=1050) / H ≈ 0.75*G - 98.
-        // Ardından gerçek yüksekliği ölçüp genişliği birkaç adımda düzeltiyoruz;
-        // böylece CSS ölçüleri değişse de TV tam görünür dilime oturur.
-        let w = availH <= 690 ? (availH - 61) / 0.6 : (availH + 98) / 0.75;
-        w = Math.min(availW, Math.floor(w));
-        tv.style.width = w + 'px';
-        let h = tv.getBoundingClientRect().height;
-        for (let i = 0; i < 6; i++) {
-          if (Math.abs(h - availH) <= 0.6) break;
-          if (h < availH && w >= availW - 0.5) break;     // genişlik sınırı: daha fazla büyüyemez
-          if (h <= availH * 0.05) break;
-          w = Math.min(availW, Math.floor(w * (availH / h)));
-          if (w < 120) break;
-          tv.style.width = w + 'px';
-          h = tv.getBoundingClientRect().height;
+    const thresholds = [];
+    for (let i = 0; i <= 120; i++) thresholds.push(i / 120);
+    const io = new IntersectionObserver((entries) => {
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const r = entries[i].intersectionRect;
+        if (r && r.width >= 60 && r.height >= 60) {
+          noteSlice({ left: r.left, top: r.top, width: r.width, height: r.height });
+          if (!refH) { refH = targetH(); apply(); }
+          return;
         }
-        // Yalnızca yine de çok uzunsa kırp: görünür dilime sığdır
-        if (h > availH + 0.5) tv.style.height = Math.floor(availH) + 'px';
-      } else {
-        tv.style.width = '';
-        tv.style.height = '';
-        docEl.style.removeProperty('--fh');
       }
-      docEl.classList.add('is-fit');
+    }, { root: null, threshold: thresholds });
+    io.observe(probe);
+    const refresh = () => { try { io.unobserve(probe); io.observe(probe); } catch (e) { /* yoksay */ } };
+
+    let settleId = 0;
+    function settle(ms) {
+      clearTimeout(settleId);
+      const t0 = performance.now();
+      const step = () => {
+        refresh();
+        if (performance.now() - t0 < ms) { settleId = setTimeout(step, 160); return; }
+        const nh = targetH();
+        if (!refH) refH = nh;
+        if (nh && Math.abs(nh - refH) >= 1) { refH = nh; apply(); }
+        else if (!docEl.classList.contains('is-fit')) apply();
+      };
+      step();
     }
-
-    function place(rect) {
-      gotSlice = true;
-      sliceLeft = Math.round(rect.left);
-      sliceTop = Math.round(rect.top);
-      sliceW = Math.round(rect.width);
-      sliceH = Math.round(rect.height);
-      room.style.left = sliceLeft + 'px';
-      room.style.top = sliceTop + 'px';
-      room.style.width = sliceW + 'px';
-      room.style.height = sliceH + 'px';
-      room.style.right = 'auto';
-      room.style.bottom = 'auto';
-      applyFit();
-    }
-
-    if (typeof IntersectionObserver === 'function') {
-      const steps = 240;
-      const thresholds = [];
-      for (let i = 0; i <= steps; i++) thresholds.push(i / steps);
-      let probeShrunk = false;
-      let io;
-      io = new IntersectionObserver((entries) => {
-        if (probeShrunk) return;
-        for (let i = entries.length - 1; i >= 0; i--) {
-          const r = entries[i].intersectionRect;
-          if (r && r.width >= 60 && r.height >= 60) { place(r); return; }
-        }
-      }, { root: null, threshold: thresholds });
-      io.observe(probe);
-      const refresh = () => { try { io.unobserve(probe); io.observe(probe); } catch (e) { /* yoksay */ } };
-      // Katman açılış animasyonu (dönüşüm/ölçek) bitince taze ölçüm al
-      setTimeout(refresh, 120);
-      setTimeout(refresh, 420);
-      setTimeout(refresh, 750);
-      setTimeout(refresh, 1200);
-      // IO yalnızca görünür oran değişince bildirir; ebeveyn sayfa kaydırılıp dilim aynı
-      // yükseklikte kalırsa (oran sabit) yeni konum gelmez. Probe yüksekliğini kısaltıp
-      // geri açarak oranı oynatıyoruz: geri açıldığında IO güncel dilim dikdörtgenini verir.
-      // (Aynı kökende ebeveyn scroll olayı varsa zaten anında güncellenir; bu yol file:// içindir.)
-      let sameOriginParent = false;
-      try {
-        const fe = window.frameElement;
-        if (fe && window.parent) {
-          sameOriginParent = true;
-          let raf = 0;
-          const sync = () => {
-            if (raf) return;
-            raf = requestAnimationFrame(() => {
-              raf = 0;
-              try {
-                const r = fe.getBoundingClientRect();
-                const pw = window.parent.innerWidth, ph = window.parent.innerHeight;
-                const l = Math.max(0, r.left), t = Math.max(0, r.top);
-                const rr = Math.min(pw, r.right), rb = Math.min(ph, r.bottom);
-                const w = rr - l, h = rb - t;
-                if (w >= 60 && h >= 60) place({ left: l - r.left, top: t - r.top, width: w, height: h });
-              } catch (e) { /* yoksay */ }
-            });
-          };
-          window.parent.addEventListener('scroll', sync, { passive: true });
-          window.parent.addEventListener('resize', sync);
-          sync();
-        }
-      } catch (e) { sameOriginParent = false; }
-      if (!sameOriginParent) {
-        let tick = 0;
-        setInterval(() => {
-          if (document.hidden) return;
-          tick = (tick + 1) % 2;
-          probeShrunk = tick === 1;
-          probe.style.height = probeShrunk ? '94%' : '100%';
-        }, 80);
-      }
-    }
-
-    // IO hiç bildirmezse (eski tarayıcı) görünür yüksekliği outerHeight'tan tahmin et
-    setTimeout(() => {
-      if (gotSlice) return;
-      const estH = Math.max(320, Math.min(window.innerHeight, (window.outerHeight || window.innerHeight) - 90));
-      place({ left: 0, top: 0, width: window.innerWidth, height: estH });
-      place({ left: 0, top: Math.max(0, Math.round((window.innerHeight - estH) / 2)), width: window.innerWidth, height: estH });
-    }, 1400);
-
-    window.addEventListener('resize', () => { requestAnimationFrame(applyFit); });
+    settle(1400);
+    setTimeout(() => { if (!refH) { refH = targetH(); apply(); } }, 450);
+    let rafR = 0;
+    window.addEventListener('resize', () => {
+      if (rafR) return;
+      rafR = requestAnimationFrame(() => { rafR = 0; bestH = 0; settle(700); });
+    });
   }
 
   /* Test / hata ayıklama kancası */
