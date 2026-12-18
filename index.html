@@ -85,14 +85,100 @@
 
     main {
       position: relative;
-      width: 1120px;
+      width: 1320px;
       max-width: 100%;
       margin: 0 auto;
       padding: 10px 22px 50px;
       flex: 1 0 auto;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 26px;
       justify-content: flex-start;
+    }
+
+    .library-sidebar {
+      position: sticky;
+      top: 22px;
+      flex: 0 0 205px;
+      width: 205px;
+      margin-top: 40px;
+      padding: 16px 12px;
+      border: 1px solid rgba(36, 54, 75, .13);
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(244,248,251,.94));
+      box-shadow: 0 8px 24px rgba(28, 45, 62, .08), inset 0 1px 0 rgba(255,255,255,.9);
+      font-family: Arial, sans-serif;
+      align-self: flex-start;
+      z-index: 5;
+    }
+
+    .sidebar-title {
+      margin: 0 8px 12px;
+      color: #788697;
+      font: 700 10px/1.4 Arial, sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 46px;
+      padding: 9px 10px;
+      color: #526174;
+      text-decoration: none;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      font: 600 12px/1.35 Arial, sans-serif;
+      transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .sidebar-link svg {
+      flex: 0 0 19px;
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #8290a0;
+      transition: color .2s ease;
+    }
+
+    .sidebar-link:hover {
+      color: #3f7650;
+      background: #f1f7f2;
+      border-color: #dcebe0;
+    }
+
+    .sidebar-link.is-active {
+      color: #356f47;
+      background: linear-gradient(135deg, #edf7ef 0%, #e4f1e7 100%);
+      border-color: #b8d8bf;
+      box-shadow: inset 3px 0 0 #83b991, 0 2px 7px rgba(65, 125, 80, .08);
+    }
+
+    .sidebar-link.is-active svg {
+      color: #4f9a63;
+    }
+
+    .library-content {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .library-content .section-heading {
+      scroll-margin-top: 24px;
     }
 
     .section-heading {
@@ -467,6 +553,42 @@
       margin: 0;
     }
 
+    @media (max-width: 900px) {
+      main {
+        width: 100%;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .library-sidebar {
+        position: relative;
+        top: auto;
+        width: 100%;
+        flex: 0 0 auto;
+        margin-top: 8px;
+        padding: 11px;
+      }
+
+      .sidebar-title {
+        margin-bottom: 8px;
+      }
+
+      .sidebar-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .sidebar-link {
+        flex: 1 1 150px;
+        min-height: 42px;
+      }
+
+      .library-content {
+        width: 100%;
+      }
+    }
+
     @media (max-width: 700px) {
       main {
         padding: 10px 12px 42px;
@@ -523,7 +645,30 @@
 
   <main>
 
-    <h2 class="section-heading">İslami Eserler Sokağı</h2>
+    <aside class="library-sidebar" aria-label="Kütüphane bölümleri">
+      <p class="sidebar-title">Kütüphane</p>
+      <nav class="sidebar-links" aria-label="Bölüm seçimi">
+        <a class="sidebar-link is-active" href="#islami-eserler" data-section-link="islami-eserler" aria-current="location">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8"/></svg>
+          <span>İslami Eserler</span>
+        </a>
+        <a class="sidebar-link" href="#teknoloji" data-section-link="teknoloji">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 8h3M7 11h6M16 8h1"/></svg>
+          <span>Teknoloji</span>
+        </a>
+        <a class="sidebar-link" href="#oyun" data-section-link="oyun">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11a4 4 0 0 1 3.8 5.2l-1 3.2a2.5 2.5 0 0 1-4.1 1.1L14 15H10l-2.2 2.5a2.5 2.5 0 0 1-4.1-1.1l-1-3.2A4 4 0 0 1 6.5 8z"/><path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M18.5 13.5h.01"/></svg>
+          <span>Oyun</span>
+        </a>
+        <a class="sidebar-link" href="#medya" data-section-link="medya">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m10 9 5 3-5 3zM7 3h10M7 21h10"/></svg>
+          <span>Medya</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="library-content">
+    <h2 class="section-heading" id="islami-eserler">İslami Eserler Sokağı</h2>
 
     <nav class="books" aria-label="Çalışma alanları">
 
@@ -569,7 +714,7 @@
 
     </nav>
 
-    <h2 class="section-heading">Teknoloji Sokağı</h2>
+    <h2 class="section-heading" id="teknoloji">Teknoloji Sokağı</h2>
 
     <nav class="books" aria-label="İkinci koleksiyon çalışma alanları">
 
@@ -615,7 +760,7 @@
 
     </nav>
 
-    <h2 class="section-heading">Oyun Sokağı</h2>
+    <h2 class="section-heading" id="oyun">Oyun Sokağı</h2>
 
     <nav class="books" aria-label="Üçüncü koleksiyon çalışma alanları">
 
@@ -653,7 +798,7 @@
 
     </nav>
 
-    <h2 class="section-heading">Medya Sokağı</h2>
+    <h2 class="section-heading" id="medya">Medya Sokağı</h2>
 
     <nav class="books" aria-label="Dördüncü koleksiyon çalışma alanları">
 
@@ -687,6 +832,7 @@
         <iframe class="book-layer-frame" id="bookLayerFrame" title="Çalışma alanı içeriği"></iframe>
       </section>
     </div>
+    </div>
 
   </main>
 
@@ -696,6 +842,35 @@
 
   <script>
     (() => {
+      const sectionLinks = document.querySelectorAll('[data-section-link]');
+      const sectionTargets = Array.from(sectionLinks)
+        .map((link) => document.getElementById(link.dataset.sectionLink))
+        .filter(Boolean);
+
+      function setActiveSection(id) {
+        sectionLinks.forEach((link) => {
+          const active = link.dataset.sectionLink === id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      sectionLinks.forEach((link) => {
+        link.addEventListener('click', () => setActiveSection(link.dataset.sectionLink));
+      });
+
+      if ('IntersectionObserver' in window && sectionTargets.length) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible) setActiveSection(visible.target.id);
+        }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, .15, .35, .6] });
+
+        sectionTargets.forEach((section) => sectionObserver.observe(section));
+      }
+
       const stage = document.getElementById('bookStage');
       const backdrop = document.getElementById('bookStageBackdrop');
       const layer = document.getElementById('bookLayer');
