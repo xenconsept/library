@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="tr">
 <head>
@@ -186,10 +185,10 @@
       display: block;
       box-sizing: border-box;
       width: 100%;
-      margin: 50px 0 10px;
+      margin: 50px 0 0;
       padding: 8px 20px;
       border: 1px solid var(--header-border);
-      border-radius: 6px;
+      border-radius: 6px 6px 0px 0px;
       background-color: var(--header-bg-base);
       background-image:
         radial-gradient(ellipse 65% 85% at 50% 15%, var(--header-lamp-glow) 0%, transparent 72%),
@@ -203,13 +202,86 @@
     }
 
     .books {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-start;
       align-items: flex-start;
       column-gap: 5px;
+      box-sizing: border-box;
       width: 100%;
+      padding: 15px 8px 0px 8px;
+      border-radius: 0;
+      background-color: #3b2617;
+      background-image:
+        /* 1 — ana damar: yatayda uzun, dikeyde kıvrılan SVG gürültüsü */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .085' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E"),
+        /* 2 — kılcal damar lifleri: eşit aralıklı çizgi değil, 2-3 px'lik titreşim */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240'%3E%3Cfilter id='h' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.002 .55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='480' height='240' filter='url(%23h)' opacity='.4'/%3E%3C/svg%3E"),
+        /* 3 — 150 px'lik yatay tahtalar: ek yeri, alt gölge, üst ışık */
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 214, 160, .05) 0px,
+          rgba(255, 214, 160, 0) 26px,
+          rgba(0, 0, 0, .10) 128px,
+          rgba(10, 6, 3, .62) 130px,
+          rgba(10, 6, 3, .62) 132px,
+          rgba(255, 220, 170, .10) 133px,
+          rgba(255, 220, 170, 0) 150px
+        ),
+        /* 4 — tahta boyu ton farkı: 3 tahtada bir açık / koyu döngüsü (450 px) */
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 228, 186, .09) 0px,
+          rgba(255, 228, 186, .09) 150px,
+          rgba(0, 0, 0, .14) 150px,
+          rgba(0, 0, 0, .14) 300px,
+          rgba(255, 228, 186, .05) 300px,
+          rgba(255, 228, 186, .05) 450px
+        ),
+        /* 5 — geniş sıcak ışık ve gölge lekeleri (düzlüğü kırar) */
+        radial-gradient(85% 70% at 14% 4%, rgba(205, 140, 78, .34), transparent 68%),
+        radial-gradient(70% 60% at 88% 96%, rgba(0, 0, 0, .38), transparent 72%),
+        /* 6 — temel ton: üstte aydınlık, raf dibine doğru koyulaşan ceviz */
+        linear-gradient(180deg, #442d1b 0%, #523621 30%, #3e2818 64%, #2a190f 100%);
+      background-size: 600px 300px, 480px 240px, auto, auto, 100% 100%, 100% 100%, 100% 100%;
+      background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+      background-blend-mode: overlay, soft-light, overlay, soft-light, normal, normal, normal;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, .72),
+        inset 0 -1px 2px rgba(0, 0, 0, .55),
+        0 3px 9px rgba(0, 0, 0, .22);
     }
+
+
+.books::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: -30px;
+    height: 30px;
+    border: 1px solid var(--header-border);
+    border-top: 0;
+    border-radius: 0 0 5px 5px;
+    background-color: var(--header-bg-base);
+    background-image:
+        radial-gradient(
+            ellipse 65% 85% at 50% 15%,
+            var(--header-lamp-glow) 0%,
+            transparent 72%
+        ),
+        radial-gradient(
+            ellipse 100% 100% at 50% 50%,
+            var(--header-bg-base) 25%,
+            var(--header-bg-deep) 100%
+        );
+    box-shadow:
+        inset 0 -2px 3px rgba(0, 0, 0, .22),
+        0 3px 5px rgba(0, 0, 0, .18);
+    pointer-events: none;
+}
 
     .book {
       --spine-dark: #081d18;
@@ -588,7 +660,7 @@
       }
 
       .books {
-        padding: 0;
+        padding: 6px 0;
         gap: 5px;
       }
 
@@ -656,7 +728,7 @@
     </aside>
 
     <div class="library-content">
-    <h2 class="section-heading" id="islami-eserler">İslami Eserler Sokağı</h2>
+    <h2 class="section-heading" id="islami-eserler">İslami Eserler </h2>
 
     <nav class="books" aria-label="Çalışma alanları">
 
@@ -702,7 +774,7 @@
 
     </nav>
 
-    <h2 class="section-heading" id="teknoloji">Teknoloji Sokağı</h2>
+    <h2 class="section-heading" id="teknoloji">Teknoloji</h2>
 
     <nav class="books" aria-label="İkinci koleksiyon çalışma alanları">
 
@@ -748,7 +820,7 @@
 
     </nav>
 
-    <h2 class="section-heading" id="oyun">Oyun Sokağı</h2>
+    <h2 class="section-heading" id="oyun">Oyun</h2>
 
     <nav class="books" aria-label="Üçüncü koleksiyon çalışma alanları">
 
@@ -786,7 +858,7 @@
 
     </nav>
 
-    <h2 class="section-heading" id="medya">Medya Sokağı</h2>
+    <h2 class="section-heading" id="medya">Medya</h2>
 
     <nav class="books" aria-label="Dördüncü koleksiyon çalışma alanları">
 
