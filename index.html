@@ -103,21 +103,50 @@
       width: 205px;
       margin-top: 40px;
       padding: 16px 12px;
-      border: 1px solid rgba(36, 54, 75, .13);
+      border: 1px solid var(--header-border);
       border-radius: 12px;
-      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(244,248,251,.94));
-      box-shadow: 0 8px 24px rgba(28, 45, 62, .08), inset 0 1px 0 rgba(255,255,255,.9);
+      background-color: #3b2617;
+      background-image:
+        /* 1 — ana damar: yatayda uzun, dikeyde kıvrılan SVG gürültüsü */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .085' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E"),
+        /* 2 — kılcal damar lifleri: eşit aralıklı çizgi değil, 2-3 px'lik titreşim */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240'%3E%3Cfilter id='h' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.002 .55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='480' height='240' filter='url(%23h)' opacity='.4'/%3E%3C/svg%3E"),
+        /* 3 — 150 px'lik yatay tahtalar: ek yeri, alt gölge, üst ışık */
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 214, 160, .05) 0px,
+          rgba(255, 214, 160, 0) 26px,
+          rgba(0, 0, 0, .10) 128px,
+          rgba(10, 6, 3, .62) 130px,
+          rgba(10, 6, 3, .62) 132px,
+          rgba(255, 220, 170, .10) 133px,
+          rgba(255, 220, 170, 0) 150px
+        ),
+        /* 4 — tahta boyu ton farkı: 3 tahtada bir açık / koyu döngüsü (450 px) */
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 228, 186, .09) 0px,
+          rgba(255, 228, 186, .09) 150px,
+          rgba(0, 0, 0, .14) 150px,
+          rgba(0, 0, 0, .14) 300px,
+          rgba(255, 228, 186, .05) 300px,
+          rgba(255, 228, 186, .05) 450px
+        ),
+        /* 5 — geniş sıcak ışık ve gölge lekeleri (düzlüğü kırar) */
+        radial-gradient(85% 70% at 14% 4%, rgba(205, 140, 78, .34), transparent 68%),
+        radial-gradient(70% 60% at 88% 96%, rgba(0, 0, 0, .38), transparent 72%),
+        /* 6 — temel ton: üstte aydınlık, raf dibine doğru koyulaşan ceviz */
+        linear-gradient(180deg, #442d1b 0%, #523621 30%, #3e2818 64%, #2a190f 100%);
+      background-size: 600px 300px, 480px 240px, auto, auto, 100% 100%, 100% 100%, 100% 100%;
+      background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+      background-blend-mode: overlay, soft-light, overlay, soft-light, normal, normal, normal;
+      box-shadow:
+        0 8px 24px rgba(14, 9, 5, .24),
+        inset 0 1px 0 rgba(255, 236, 200, .10),
+        inset 0 0 0 1px rgba(0, 0, 0, .22);
       font-family: Arial, sans-serif;
       align-self: flex-start;
       z-index: 5;
-    }
-
-    .sidebar-title {
-      margin: 0 8px 12px;
-      color: #788697;
-      font: 700 10px/1.4 Arial, sans-serif;
-      letter-spacing: 2px;
-      text-transform: uppercase;
     }
 
     .sidebar-links {
@@ -132,12 +161,13 @@
       gap: 11px;
       min-height: 46px;
       padding: 9px 10px;
-      color: #526174;
+      color: #ecd9b6;
       text-decoration: none;
       border: 1px solid transparent;
       border-radius: 8px;
       background: transparent;
       font: 600 12px/1.35 Arial, sans-serif;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, .55);
       transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
     }
 
@@ -150,25 +180,25 @@
       stroke-width: 1.7;
       stroke-linecap: round;
       stroke-linejoin: round;
-      color: #8290a0;
+      color: #c9a675;
       transition: color .2s ease;
     }
 
     .sidebar-link:hover {
-      color: #3f7650;
-      background: #f1f7f2;
-      border-color: #dcebe0;
+      color: #fff3d8;
+      background: rgba(255, 230, 180, .10);
+      border-color: rgba(214, 174, 102, .38);
     }
 
     .sidebar-link.is-active {
-      color: #356f47;
-      background: linear-gradient(135deg, #edf7ef 0%, #e4f1e7 100%);
-      border-color: #b8d8bf;
-      box-shadow: inset 3px 0 0 #83b991, 0 2px 7px rgba(65, 125, 80, .08);
+      color: #f9edc8;
+      background: linear-gradient(135deg, rgba(244, 214, 150, .24) 0%, rgba(214, 163, 89, .12) 100%);
+      border-color: rgba(214, 174, 102, .55);
+      box-shadow: inset 3px 0 0 #cfa868, 0 2px 7px rgba(10, 6, 3, .28);
     }
 
     .sidebar-link.is-active svg {
-      color: #4f9a63;
+      color: #e8c48a;
     }
 
     .library-content {
@@ -180,12 +210,12 @@
       scroll-margin-top: 24px;
     }
 
-    .section-heading {
+    .section-heading,
+    .sidebar-header {
       position: relative;
       display: block;
       box-sizing: border-box;
       width: 100%;
-      margin: 50px 0 0;
       padding: 8px 20px;
       border: 1px solid var(--header-border);
       border-radius: 6px 6px 0px 0px;
@@ -201,8 +231,23 @@
       text-transform: uppercase;
     }
 
+    .section-heading {
+      z-index: 3;
+      margin: 50px 0 0;
+    }
+
+    /* Kenar çubuğunun tepesindeki bölüm başlığı görünümü (section-heading ile aynı yükseklik) */
+    .sidebar-header {
+      z-index: 1;
+      width: auto;
+      margin: -16px -12px 12px;
+      border-radius: 11px 11px 0 0;
+      box-shadow: 0 3px 8px rgba(8, 5, 3, .28);
+    }
+
     .books {
       position: relative;
+      z-index: 0;
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-start;
@@ -210,7 +255,7 @@
       column-gap: 5px;
       box-sizing: border-box;
       width: 100%;
-      padding: 15px 8px 0px 8px;
+      padding: 10px 8px 0;
       border-radius: 0;
       background-color: #3b2617;
       background-image:
@@ -282,6 +327,48 @@
         0 3px 5px rgba(0, 0, 0, .18);
     pointer-events: none;
 }
+
+    /* Blok altı kıvrık gölge (blok--category efekti): kenar çubuğu ve raf altı */
+    .books-shadow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -30px;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .library-sidebar::before,
+    .books-shadow::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      right: 10px;
+      width: 50%;
+      height: 8px;
+      background: linear-gradient(to left, rgba(120, 130, 150, .6), rgba(120, 130, 150, 0));
+      transform-origin: right bottom;
+      transform: rotate(2deg);
+      border-radius: 1px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .library-sidebar::after,
+    .books-shadow::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 10px;
+      width: 50%;
+      height: 8px;
+      background: linear-gradient(to right, rgba(120, 130, 150, .6), rgba(120, 130, 150, 0));
+      transform-origin: left bottom;
+      transform: rotate(-2deg);
+      border-radius: 1px;
+      pointer-events: none;
+      z-index: -1;
+    }
 
     .book {
       --spine-dark: #081d18;
@@ -629,8 +716,9 @@
         padding: 11px;
       }
 
-      .sidebar-title {
-        margin-bottom: 8px;
+      .sidebar-header {
+        margin: -11px -11px 10px;
+        border-radius: 10px 10px 0 0;
       }
 
       .sidebar-links {
@@ -655,12 +743,16 @@
       }
 
       .section-heading {
-        margin: 10px 0 15px;
+        margin: 40px 0 0;
+        padding: 5px 20px;
+      }
+
+      .sidebar-header {
         padding: 5px 20px;
       }
 
       .books {
-        padding: 6px 0;
+        padding: 10px 0 0;
         gap: 5px;
       }
 
@@ -706,7 +798,7 @@
   <main>
 
     <aside class="library-sidebar" aria-label="Kütüphane bölümleri">
-      <p class="sidebar-title">Kütüphane</p>
+      <p class="sidebar-header">Kütüphane</p>
       <nav class="sidebar-links" aria-label="Bölüm seçimi">
         <a class="sidebar-link is-active" href="#islami-eserler" data-section-link="islami-eserler" aria-current="location">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8"/></svg>
@@ -772,6 +864,7 @@
         </span>
       </a>
 
+      <span class="books-shadow" aria-hidden="true"></span>
     </nav>
 
     <h2 class="section-heading" id="teknoloji">Teknoloji</h2>
@@ -818,6 +911,7 @@
         </span>
       </a>      
 
+      <span class="books-shadow" aria-hidden="true"></span>
     </nav>
 
     <h2 class="section-heading" id="oyun">Oyun</h2>
@@ -856,6 +950,7 @@
         </span>
       </a>
 
+      <span class="books-shadow" aria-hidden="true"></span>
     </nav>
 
     <h2 class="section-heading" id="medya">Medya</h2>
@@ -878,6 +973,7 @@
         </span>
       </a>
 
+      <span class="books-shadow" aria-hidden="true"></span>
     </nav>
 
     <div class="book-stage" id="bookStage">
