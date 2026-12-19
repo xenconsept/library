@@ -17,15 +17,63 @@
 <body>
 
   <header class="site-header">
+    <span class="hdr-lamp hdr-lamp--l" aria-hidden="true">
+      <span class="lamp-halo"></span>
+      <svg viewBox="0 0 64 170">
+        <g fill="none" stroke-width="2" class="s-iron">
+          <ellipse cx="32" cy="6" rx="3.2" ry="4.6"/><ellipse cx="32" cy="16" rx="3.2" ry="4.6"/>
+          <ellipse cx="32" cy="26" rx="3.2" ry="4.6"/><ellipse cx="32" cy="36" rx="3.2" ry="4.6"/>
+          <line x1="32" y1="0" x2="32" y2="44"/>
+        </g>
+        <polygon class="f-iron" points="32,42 12,63 52,63"/>
+        <circle class="f-iron" cx="32" cy="42" r="3.4"/>
+        <rect class="f-iron-deep" x="10" y="62" width="44" height="6" rx="2"/>
+        <polygon class="f-glass" points="17,68 47,68 43,117 21,117"/>
+        <ellipse class="f-flame" cx="32" cy="97" rx="4.6" ry="10"/>
+        <g fill="none" stroke-width="2.4" stroke-linecap="round" class="s-iron">
+          <line x1="17" y1="68" x2="21" y2="117"/><line x1="47" y1="68" x2="43" y2="117"/>
+          <line x1="26.5" y1="68" x2="28" y2="117"/><line x1="37.5" y1="68" x2="36" y2="117"/>
+          <line x1="17" y1="68" x2="47" y2="68"/>
+        </g>
+        <rect class="f-iron-deep" x="19" y="115" width="26" height="6" rx="2"/>
+        <polygon class="f-iron" points="32,121 27,133 37,133"/>
+        <circle class="f-iron" cx="32" cy="136" r="3"/>
+      </svg>
+    </span>
+    <span class="hdr-lamp hdr-lamp--r" aria-hidden="true">
+      <span class="lamp-halo"></span>
+      <svg viewBox="0 0 64 170">
+        <g fill="none" stroke-width="2" class="s-iron">
+          <ellipse cx="32" cy="6" rx="3.2" ry="4.6"/><ellipse cx="32" cy="16" rx="3.2" ry="4.6"/>
+          <ellipse cx="32" cy="26" rx="3.2" ry="4.6"/><ellipse cx="32" cy="36" rx="3.2" ry="4.6"/>
+          <line x1="32" y1="0" x2="32" y2="44"/>
+        </g>
+        <polygon class="f-iron" points="32,42 12,63 52,63"/>
+        <circle class="f-iron" cx="32" cy="42" r="3.4"/>
+        <rect class="f-iron-deep" x="10" y="62" width="44" height="6" rx="2"/>
+        <polygon class="f-glass" points="17,68 47,68 43,117 21,117"/>
+        <ellipse class="f-flame" cx="32" cy="97" rx="4.6" ry="10"/>
+        <g fill="none" stroke-width="2.4" stroke-linecap="round" class="s-iron">
+          <line x1="17" y1="68" x2="21" y2="117"/><line x1="47" y1="68" x2="43" y2="117"/>
+          <line x1="26.5" y1="68" x2="28" y2="117"/><line x1="37.5" y1="68" x2="36" y2="117"/>
+          <line x1="17" y1="68" x2="47" y2="68"/>
+        </g>
+        <rect class="f-iron-deep" x="19" y="115" width="26" height="6" rx="2"/>
+        <polygon class="f-iron" points="32,121 27,133 37,133"/>
+        <circle class="f-iron" cx="32" cy="136" r="3"/>
+      </svg>
+    </span>
     <p class="eyebrow">Dijital Kütüphane</p>
     <h1>XenConsept</h1>
     <p class="header-subtitle">Çalışma alanınızı seçin</p>
   </header>
 
   <div class="site-header-band">
-    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Gece modunu aç">
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Gece modunu aç" title="Gece / gündüz modu">
+      <span class="toggle-body" aria-hidden="true">
+        <span class="toggle-track"></span>
+        <span class="toggle-thumb"></span>
+      </span>
     </button>
   </div>
 

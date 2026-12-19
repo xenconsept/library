@@ -68,6 +68,73 @@
       box-shadow: var(--header-shadow);
     }
 
+    /* Başlığın iki ucuna asılı eski sokak fenerleri (dövme demir, zincirli)
+       Gündüz sönük, gece yanık: renkler aşağıdaki html[data-theme="dark"] kuralında ezer. */
+    .hdr-lamp {
+      position: absolute;
+      top: 0;
+      left: clamp(10px, 4.5vw, 74px);
+      height: 148px;
+      z-index: 2;
+      display: block;
+      pointer-events: none;
+      --glass: #6a5c49;
+      --flame: #ff9d2e;
+      --flame-op: .16;
+      --halo-op: 0;
+      --iron: #1c140e;
+      --iron-deep: #0d0806;
+      transition: filter .45s ease;
+    }
+
+    .hdr-lamp--r {
+      left: auto;
+      right: clamp(10px, 4.5vw, 74px);
+      transform: scaleX(-1);
+    }
+
+    .hdr-lamp svg {
+      position: relative;
+      z-index: 1;
+      display: block;
+      height: 100%;
+      width: auto;
+      overflow: visible;
+    }
+
+    .hdr-lamp .f-iron { fill: var(--iron); }
+    .hdr-lamp .f-iron-deep { fill: var(--iron-deep); }
+    .hdr-lamp .f-glass { fill: var(--glass); transition: fill .45s ease; }
+    .hdr-lamp .f-flame { fill: var(--flame); opacity: var(--flame-op); transition: opacity .45s ease; }
+    .hdr-lamp .s-iron { stroke: var(--iron); }
+
+    /* Alevin çevresine yayılan sıcak hale (gece görünür) */
+    .hdr-lamp .lamp-halo {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      width: 270%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 198, 104, .58) 0%, rgba(255, 170, 70, .24) 30%, rgba(255, 150, 50, .08) 52%, transparent 70%);
+      mix-blend-mode: screen;
+      opacity: var(--halo-op);
+      transition: opacity .45s ease;
+    }
+
+    /* Gece: cam kehribara döner, alev belirir, hale yanar, demir hafif ışıldar */
+    html[data-theme="dark"] .hdr-lamp {
+      --glass: #ffcf6e;
+      --flame: #fff3c9;
+      --flame-op: 1;
+      --halo-op: 1;
+      --iron: #2b1f15;
+      filter: drop-shadow(0 0 6px rgba(255, 182, 82, .5));
+    }
+
     .eyebrow {
       margin: 0 0 8px;
       color: var(--header-eyebrow);
@@ -301,63 +368,128 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 0 22px;
+      /* Sağ boşluk, main'in (1320px, ortalı, 22px iç boşluk) sağ iç kenarına eşit:
+         gece/gündüz anahtarı masaüstünde kitapların (books) sağ kenarıyla aynı hizada durur. */
+      padding: 0 max(22px, calc((100% - 1320px) / 2 + 22px)) 0 22px;
       box-shadow:
         inset 0 1px 2px rgba(0, 0, 0, .72),
         inset 0 -1px 2px rgba(0, 0, 0, .55),
         0 3px 9px rgba(0, 0, 0, .22);
     }
 
-    /* Şeridin sağındaki gece / gündüz düğmesi */
+    /* Şeridin sağındaki gece / gündüz anahtarı — sürgülü pirinç tuş (duvar dimmer'ı)
+       Gündüz = tuş yukarıda (lamba açık), gece = tuş aşağıda (lamba kapalı). */
     .theme-toggle {
+      position: relative;
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 27px;
       padding: 0;
-      border: 1px solid rgba(214, 174, 102, .42);
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(28, 17, 10, .58), rgba(10, 6, 3, .66));
-      box-shadow: inset 0 1px 0 rgba(255, 226, 176, .16), 0 2px 6px rgba(6, 4, 2, .45);
-      color: #f4ead5;
-      font: 600 10px/1 Arial, sans-serif;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
+      border: 0;
+      background: none;
+      color: inherit;
+      line-height: 0;
       cursor: pointer;
-      transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
-    }
-
-    .theme-toggle:hover {
-      color: #fff6e0;
-      border-color: rgba(236, 199, 132, .72);
-      background: linear-gradient(180deg, rgba(64, 42, 24, .72), rgba(28, 17, 10, .78));
-    }
-
-    .theme-toggle:active {
-      transform: translateY(1px);
+      -webkit-tap-highlight-color: transparent;
     }
 
     .theme-toggle:focus-visible {
       outline: 2px solid #e8c48a;
-      outline-offset: 2px;
+      outline-offset: 4px;
+      border-radius: 7px;
     }
 
-    .theme-toggle svg {
-      width: 14px;
-      height: 14px;
-      flex: 0 0 14px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    /* Koyu bakalit gövde, ahşaba gömülü */
+    .toggle-body {
+      position: relative;
+      display: block;
+      width: 30px;
+      height: 34px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #3f2e1f 0%, #22160d 58%, #120b06 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 226, 180, .26),
+        inset 0 -2px 3px rgba(0, 0, 0, .65),
+        0 0 0 1px rgba(10, 6, 3, .95),
+        0 3px 5px rgba(0, 0, 0, .6);
+      transition: box-shadow .35s ease;
     }
 
-    .theme-toggle .icon-sun { display: none; }
-    .theme-toggle .icon-moon { display: block; }
-    html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
-    html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    html[data-theme="dark"] .toggle-body {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 226, 180, .3),
+        inset 0 -2px 3px rgba(0, 0, 0, .65),
+        0 0 0 1px rgba(10, 6, 3, .95),
+        0 0 13px rgba(255, 186, 92, .4),
+        0 3px 5px rgba(0, 0, 0, .6);
+    }
+
+    /* Dikey oluk */
+    .toggle-track {
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      bottom: 5px;
+      width: 6px;
+      margin-left: -3px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #040302, #1c130c);
+      box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 226, 180, .18);
+    }
+
+    /* Oluğun içindeki kehribar dolgu: gündüz (açık) görünür, gece söner */
+    .toggle-track::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 6px;
+      bottom: 8px;
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(255, 200, 110, .9), rgba(200, 120, 40, .15));
+      opacity: 1;
+      transition: opacity .35s ease;
+    }
+
+    html[data-theme="dark"] .toggle-track::before { opacity: 0; }
+
+    /* Pirinç tırtıklı tuş */
+    .toggle-thumb {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 21px;
+      height: 10px;
+      margin-left: -10.5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #fce7ad 0%, #d6b068 42%, #92703a 100%);
+      box-shadow:
+        0 0 0 1px rgba(38, 23, 8, .9),
+        inset 0 1px 0 rgba(255, 250, 225, .9),
+        0 2px 3px rgba(0, 0, 0, .55),
+        0 0 9px rgba(255, 190, 100, .55);
+      transition: top .34s cubic-bezier(.34, 1.4, .5, 1), box-shadow .3s ease, filter .2s ease;
+    }
+
+    /* Tuştaki tırtık çizgileri */
+    .toggle-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 2px 4px;
+      border-radius: 1px;
+      background: repeating-linear-gradient(180deg, rgba(60, 36, 10, .5) 0 1px, transparent 1px 2.5px);
+    }
+
+    /* Gece: tuş aşağı iner, parlama söner */
+    html[data-theme="dark"] .toggle-thumb {
+      top: 20px;
+      box-shadow:
+        0 0 0 1px rgba(38, 23, 8, .9),
+        inset 0 1px 0 rgba(255, 250, 225, .7),
+        0 2px 3px rgba(0, 0, 0, .6);
+    }
+
+    .theme-toggle:hover .toggle-thumb { filter: brightness(1.08); }
+    .theme-toggle:active .toggle-thumb { filter: brightness(.95); }
 
     .books {
       position: relative;
@@ -791,10 +923,26 @@
         padding: 0 12px;
       }
 
-      .theme-toggle {
-        width: 28px;
-        height: 26px;
+      .toggle-body {
+        width: 26px;
+        height: 29px;
       }
+
+      .toggle-track {
+        top: 4px;
+        bottom: 4px;
+        width: 5px;
+        margin-left: -2.5px;
+      }
+
+      .toggle-thumb {
+        top: 3px;
+        width: 18px;
+        height: 9px;
+        margin-left: -9px;
+      }
+
+      html[data-theme="dark"] .toggle-thumb { top: 17px; }
 
       .books {
         padding: 10px 0 0;
@@ -809,6 +957,13 @@
       .site-header {
         padding: 25px 16px 22px;
       }
+
+      .hdr-lamp {
+        height: 102px;
+      }
+
+      .hdr-lamp--l { left: 6px; }
+      .hdr-lamp--r { right: 6px; }
 
       .book-stage-backdrop {
         inset: 8px;
