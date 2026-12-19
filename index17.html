@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120c09">
+<title>Kasetçalar · XenConsept</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --cream:#efe2c4;
+    --ink:#2a1c12;
+    --brass:#b99455;
+    --brass-hi:#e6c98f;
+    --brass-dim:#8a6c3c;
+    --led:#6fe39a;
+    --amber:#f0b54a;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:Arial,Helvetica,sans-serif;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+    --hand:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;min-height:100svh;
+    color:#e2d5bd;font:15px/1.5 var(--sans);
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 16%,rgba(150,102,58,.22),transparent 68%),
+      radial-gradient(ellipse 90% 65% at 50% 115%,rgba(0,0,0,.7),transparent 70%),
+      linear-gradient(180deg,#1a120d 0%,#120c09 55%,#0a0705 100%);
+    background-attachment:fixed;
+  }
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--brass-hi);outline-offset:3px}
+  .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------- Sayfa başlığı ---------- */
+  .page-head{text-align:center;padding:26px 16px 4px}
+  .eyebrow{margin:0 0 6px;color:var(--brass);font:600 11px/1.4 var(--sans);letter-spacing:3.2px;text-transform:uppercase}
+  .page-head h1{margin:0;font:500 34px/1.1 var(--serif);letter-spacing:1.5px;color:#f4ead5;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .page-head .sub{margin:6px 0 0;color:#bca886;font-size:13px;letter-spacing:.3px}
+
+  /* ---------- Yerleşim ---------- */
+  .room{
+    width:min(100%,1180px);margin:0 auto;
+    padding:18px clamp(12px,2.4vw,26px) 46px;
+    display:grid;grid-template-columns:272px minmax(0,1fr);
+    gap:clamp(16px,2.4vw,30px);align-items:start;
+  }
+
+  /* ---------- Sol raf: kaset arşivi ---------- */
+  .rack{
+    position:sticky;top:18px;
+    padding:16px 14px 13px;border-radius:20px;
+    border:1px solid rgba(214,174,102,.22);
+    background:
+      linear-gradient(180deg,rgba(255,220,170,.06),transparent 18%),
+      linear-gradient(180deg,#281a11 0%,#1d130c 100%);
+    box-shadow:0 22px 40px -22px #000,inset 0 1px 0 rgba(255,230,190,.08),inset 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .rack-title{
+    margin:0 4px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    color:var(--brass-hi);font:600 11px/1.4 var(--sans);letter-spacing:2.6px;text-transform:uppercase;
+  }
+  .rack-title span{color:#9d8763;letter-spacing:1px;font-weight:600;font-size:10px}
+  .rack-list{display:flex;flex-direction:column;gap:10px}
+
+  /* Raf kaseti: yalnız etiket kalır, ince çerçeveli */
+  .cass-mini{
+    display:block;width:100%;padding:0;border:0;border-radius:7px;
+    background:none;color:inherit;text-align:left;cursor:pointer;
+    transition:filter .22s ease;
+  }
+  .cass-mini:hover{filter:brightness(1.07)}
+  .mini-label{
+    position:relative;display:flex;align-items:center;gap:8px;
+    padding:6px 9px 6px 7px;border-radius:7px;overflow:hidden;color:var(--ink);
+    border:1px solid rgba(120,90,50,.35);
+    background:linear-gradient(180deg,#f5ead0,#e3d0a6);
+    box-shadow:0 1px 0 rgba(0,0,0,.3);
+    transition:box-shadow .22s ease,border-color .22s ease;
+  }
+  .cass-mini.is-active .mini-label{
+    border-color:var(--brass-hi);
+    box-shadow:0 0 0 2px var(--brass-hi),0 1px 0 rgba(0,0,0,.3);
+  }
+  .mini-label::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,transparent 0 15px,rgba(110,80,50,.13) 15px 16px);
+  }
+  .mini-letter{
+    flex:0 0 20px;height:20px;display:grid;place-items:center;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#c8483a,#8e2018);
+    color:#fff3e0;font:700 11px/1 var(--sans);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3);
+  }
+  .mini-text{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .mini-title{font:700 13px/1.15 var(--hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-artist{font:600 10px/1.25 var(--sans);color:#6a502f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+
+  /* ---------- Sahne: teyp ---------- */
+  .deck-area{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+  .deck{
+    position:relative;width:min(100%,680px);
+    padding:16px clamp(20px,3vw,30px) 20px;border-radius:24px;
+    border:1px solid rgba(0,0,0,.65);
+    background:
+      linear-gradient(180deg,rgba(255,240,215,.14),transparent 14%),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
+      linear-gradient(176deg,#57493e 0%,#342b24 42%,#1c1612 100%);
+    box-shadow:0 44px 80px -34px #000,0 12px 26px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,235,200,.22),inset 0 0 0 1px rgba(0,0,0,.55);
+  }
+  /* Ahşap yanaklar */
+  .deck::before,.deck::after{
+    content:"";position:absolute;top:16px;bottom:16px;width:11px;border-radius:6px;pointer-events:none;
+    background:linear-gradient(90deg,#6a492e,#946b40 45%,#4f3420);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),0 1px 0 rgba(255,220,170,.12);
+  }
+  .deck::before{left:6px}
+  .deck::after{right:6px}
+
+  .deck-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 10px}
+  .brand{font:700 13px/1 var(--serif);letter-spacing:3px;color:var(--brass-hi);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+  .brand{flex:0 0 auto}
+  .model{flex:1 1 auto;min-width:0;text-align:center;font:600 10px/1.2 var(--sans);letter-spacing:2px;text-transform:uppercase;color:#bfa77f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .model b{color:var(--brass-hi)}
+  .deck-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .power-led{
+    width:9px;height:9px;border-radius:50%;background:#544431;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);
+    transition:background .2s ease,box-shadow .2s ease;
+  }
+  .deck.is-playing .power-led{background:var(--led);box-shadow:0 0 10px rgba(111,227,154,.85),inset 0 0 0 1px rgba(0,0,0,.4)}
+  .deck.is-paused .power-led{background:var(--amber);box-shadow:0 0 9px rgba(240,181,74,.75),inset 0 0 0 1px rgba(0,0,0,.4)}
+
+  /* Kaset yuvası */
+  .cassette-bay{
+    position:relative;display:flex;justify-content:center;overflow:hidden;
+    padding:clamp(14px,2.6vw,24px) clamp(10px,2vw,20px);
+    border-radius:16px;
+    background:radial-gradient(ellipse 80% 90% at 50% 28%,#2a211b 0%,#17110d 60%,#0d0907 100%);
+    box-shadow:inset 0 3px 12px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.65),0 1px 0 rgba(255,230,190,.14);
+  }
+  .cassette-bay::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.02) 24%,transparent 38%);
+  }
+
+  /* Teypteki büyük kaset */
+  .cassette-big{
+    --shell:#7d3a2f;
+    position:relative;width:min(100%,440px);aspect-ratio:440/286;
+    display:flex;flex-direction:column;
+    padding:6% 6.5% 0;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.05) 10%,transparent 34%),
+      linear-gradient(168deg,rgba(255,255,255,.12),transparent 28% 66%,rgba(0,0,0,.45)),
+      var(--shell);
+    clip-path:polygon(5% 0,95% 0,100% 7%,100% 86%,94% 100%,6% 100%,0 86%,0 7%);
+    filter:drop-shadow(0 16px 18px rgba(0,0,0,.55));
+  }
+  .screw{
+    position:absolute;width:2.5%;aspect-ratio:1;border-radius:50%;z-index:3;
+    background:radial-gradient(circle at 35% 30%,#d9c9a8,#6d5f4a 60%,#2a221a);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.15);
+  }
+  .screw::after{content:"";position:absolute;left:22%;right:22%;top:46%;height:8%;background:rgba(20,14,10,.7);border-radius:1px}
+  .screw.tl{top:3.2%;left:2.6%}
+  .screw.tr{top:3.2%;right:2.6%}
+  .screw.ml{top:51%;left:2.2%}
+  .screw.mr{top:51%;right:2.2%}
+  .screw.bc{bottom:3%;left:48.75%}
+
+  .cass-label{
+    position:relative;display:flex;align-items:center;gap:10px;height:31%;flex:0 0 auto;
+    padding:5px 12px;border-radius:7px;overflow:hidden;color:var(--ink);
+    background:linear-gradient(180deg,#f6ecd3 0%,#ead8b0 100%);
+    box-shadow:inset 0 0 0 1px rgba(110,80,45,.35),0 2px 4px rgba(0,0,0,.35);
+  }
+  .cass-label::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,transparent 0 17px,rgba(110,80,50,.15) 17px 18px);
+  }
+  .cass-label::after{
+    content:"";position:absolute;left:0;right:0;top:0;height:5px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(176,53,42,.8),rgba(176,53,42,0));
+  }
+  .label-side{
+    position:relative;z-index:1;flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#c8483a,#8e2018);color:#fff3e0;font:700 15px/1 var(--sans);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.35);
+  }
+  .label-text{position:relative;z-index:1;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .label-title{
+    font:700 clamp(16px,2.7vw,22px)/1.12 var(--hand);color:#24160d;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 0 rgba(255,255,255,.35);
+  }
+  .label-artist{
+    font:600 clamp(10px,1.5vw,12px)/1.25 var(--sans);letter-spacing:.5px;color:#6b4f2c;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .label-tag{
+    position:relative;z-index:1;flex:0 0 auto;text-align:right;
+    font:700 8px/1.35 var(--sans);letter-spacing:1.4px;color:#7a5a34;text-transform:uppercase;
+  }
+
+  .cass-window{
+    position:relative;height:40%;width:84%;margin:3.2% auto 0;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between;padding:0 9%;
+    border-radius:9px;overflow:hidden;
+    background:linear-gradient(180deg,#1a120d 0%,#261b13 45%,#120c08 100%);
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 0 0 2px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.10);
+  }
+  .cass-window::before{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(120deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 26%,transparent 42%);
+  }
+  .cass-window::after{
+    content:"";position:absolute;left:14%;right:14%;bottom:13%;height:5px;z-index:1;border-radius:3px;
+    background:linear-gradient(180deg,#3a2718,#1e130c);
+    box-shadow:0 1px 0 rgba(255,220,170,.08);
+  }
+  .reel{
+    position:relative;z-index:1;flex:0 0 auto;width:19%;aspect-ratio:1;border-radius:50%;
+    background:
+      repeating-radial-gradient(circle at 50% 50%,rgba(255,220,170,.07) 0 1.5px,transparent 1.5px 5px),
+      radial-gradient(circle at 50% 50%,#4a2f1c 0%,#2c1b10 68%,#1b110a 100%);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.5);
+    animation:reel-spin 2.4s linear infinite;
+    animation-play-state:paused;
+  }
+  .reel--take{animation-duration:1.85s}
+  .reel::before{
+    content:"";position:absolute;inset:29%;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,#efe4c8 0 12deg,#c9b993 12deg 16deg,transparent 16deg 60deg);
+    filter:drop-shadow(0 0 1px rgba(0,0,0,.6));
+  }
+  .reel::after{
+    content:"";position:absolute;inset:41%;border-radius:50%;
+    background:radial-gradient(circle,#0e0906 0 26%,#e0d0aa 26% 62%,#8e7c5c 62% 100%);
+    box-shadow:0 0 0 2px rgba(0,0,0,.35);
+  }
+  /* Makaralar yalnızca çalarken döner; duraklatınca olduğu yerde kalır, durunca sıfıra döner */
+  .deck.is-playing .reel{animation-play-state:running}
+  .deck.is-paused .reel{animation-play-state:paused}
+  .deck:not(.is-playing):not(.is-paused) .reel{animation-name:none}
+
+  .cass-foot{flex:1 1 auto;display:flex;align-items:flex-end;justify-content:space-between;padding:2% 7% 5%}
+  .foot-slot{
+    width:23%;height:9px;border-radius:3px;
+    background:linear-gradient(180deg,#0e0906,#1f150e);
+    box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.08);
+  }
+
+  /* ---------- Sayaç ---------- */
+  .deck-meta{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;padding:0 4px;flex-wrap:wrap}
+  .counter{
+    display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;
+    background:#140e0a;color:var(--amber);
+    box-shadow:inset 0 1px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,235,200,.12);
+    font:700 15px/1 var(--mono);letter-spacing:3px;text-shadow:0 0 8px rgba(240,181,74,.55);
+  }
+  .counter small{font:600 8px/1 var(--sans);letter-spacing:1.4px;color:#9a7f58;text-shadow:none}
+
+  /* ---------- Taşıma tuşları ---------- */
+  .keys{display:flex;justify-content:center;gap:8px;margin-top:14px;padding:0 4px;flex-wrap:wrap}
+  .key{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    min-width:80px;height:56px;padding:6px 10px 5px;
+    border:1px solid #0c0806;border-radius:8px 8px 11px 11px;cursor:pointer;
+    background:linear-gradient(180deg,#6b5c4f 0%,#43372e 38%,#2a221c 100%);
+    color:#f1e3c6;font:600 9px/1 var(--sans);letter-spacing:1.6px;text-transform:uppercase;
+    box-shadow:inset 0 1px 0 rgba(255,240,210,.35),inset 0 -2px 0 rgba(0,0,0,.45),0 4px 0 #0e0a07,0 8px 12px rgba(0,0,0,.45);
+    transition:transform .08s ease,box-shadow .08s ease,filter .2s ease,opacity .2s ease;
+  }
+  .key svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .key:hover:not(:disabled){filter:brightness(1.12)}
+  .key:active:not(:disabled){
+    transform:translateY(3px);
+    box-shadow:inset 0 1px 0 rgba(255,240,210,.25),0 1px 0 #0e0a07,0 3px 5px rgba(0,0,0,.45);
+  }
+  .key:disabled{opacity:.42;cursor:default;filter:saturate(.6)}
+  .key--play{
+    background:linear-gradient(180deg,#c7a467 0%,#a3814b 40%,#7c5f36 100%);
+    color:#24170c;text-shadow:0 1px 0 rgba(255,240,210,.35);
+    box-shadow:inset 0 1px 0 rgba(255,246,220,.6),inset 0 -2px 0 rgba(0,0,0,.35),0 4px 0 #4b361c,0 8px 12px rgba(0,0,0,.45);
+  }
+  .key--play:active:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,246,220,.45),0 1px 0 #4b361c,0 3px 5px rgba(0,0,0,.45)}
+
+
+  @keyframes reel-spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Duyarlı ---------- */
+  @media (max-width:860px){
+    .room{grid-template-columns:minmax(0,1fr)}
+    .rack{position:static;min-width:0}
+    .rack-list{flex-direction:row;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+    .cass-mini{flex:0 0 224px;scroll-snap-align:start}
+    .cass-mini.is-active{transform:translateY(-2px)}
+  }
+  @media (max-width:520px){
+    .page-head{padding-top:20px}
+    .page-head h1{font-size:28px}
+    .deck-top{gap:8px;padding-bottom:8px}
+    .brand{font-size:12px;letter-spacing:2px}
+    .model{font-size:9px;letter-spacing:1.1px}
+    .keys{gap:6px}
+    .key{min-width:64px;height:52px;padding:5px 6px 4px;letter-spacing:1.1px;font-size:8.5px}
+    .key svg{width:16px;height:16px}
+    .cass-label{padding:4px 9px;gap:8px}
+    .label-side{flex-basis:26px;height:26px;font-size:13px}
+    .label-tag{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <p class="eyebrow">XenConsept Müzik</p>
+  <h1>Kasetçalar</h1>
+  <p class="sub">Soldaki kasetlerden birine tıkla, teybe otursun; Çal tuşuyla başlasın</p>
+</header>
+
+<main class="room">
+  <aside class="rack" aria-label="Kaset arşivi">
+    <h2 class="rack-title">Kaset Arşivi <span id="rackCount"></span></h2>
+    <div class="rack-list" id="rackList"></div>
+  </aside>
+
+  <section class="deck-area" aria-label="Teyp">
+    <div class="deck" id="deck">
+      <div class="deck-top">
+        <span class="brand">XENCONSEPT</span>
+        <span class="model">Stereo Cassette Deck <b>XC-41</b></span>
+        <span class="deck-right"><span class="power-led" aria-hidden="true"></span></span>
+      </div>
+
+      <div class="cassette-bay">
+        <div class="cassette-big" id="cassetteBig" aria-hidden="true">
+          <span class="screw tl"></span>
+          <span class="screw tr"></span>
+          <span class="screw ml"></span>
+          <span class="screw mr"></span>
+          <span class="screw bc"></span>
+
+          <div class="cass-label">
+            <span class="label-side" id="deckSide">A</span>
+            <div class="label-text">
+              <span class="label-title" id="deckTitle">Kaset seç</span>
+              <span class="label-artist" id="deckArtist">—</span>
+            </div>
+            <span class="label-tag">Stereo<br>60 dk</span>
+          </div>
+
+          <div class="cass-window">
+            <div class="reel reel--supply"></div>
+            <div class="reel reel--take"></div>
+          </div>
+
+          <div class="cass-foot">
+            <span class="foot-slot"></span>
+            <span class="foot-slot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-meta">
+        <div class="counter"><small>*</small><span id="counter">0000</span></div>
+      </div>
+
+      <div class="keys" role="group" aria-label="Teyp kumandaları">
+        <button type="button" class="key" id="btnPrev" title="Önceki kaset">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg>
+          <span>Önceki</span>
+        </button>
+        <button type="button" class="key key--play" id="btnPlay" title="Çal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+          <span>Çal</span>
+        </button>
+        <button type="button" class="key" id="btnPause" title="Duraklat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          <span>Duraklat</span>
+        </button>
+        <button type="button" class="key" id="btnStop" title="Durdur">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+          <span>Durdur</span>
+        </button>
+        <button type="button" class="key" id="btnNext" title="Sonraki kaset">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l9 7-9 7z"/></svg>
+          <span>Sonraki</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   PARÇA LİSTESİ
+   
+   { baslik: 'Şarkı adı', sanatci: 'Sanatçı', src: 'https://.../parca.mp3', renk: '#7d3a2f', harf: 'A' },
+   
+   ============================================================ */
+const TRACKS = [
+  { baslik: 'Saçlarıma rüzgar değdi', sanatci: 'Anatolian Rock', src: 'https://github.com/blackpointlive/mp3-box/raw/refs/heads/main/Sa%C4%9F%C4%B1m%20Yalan%20Solum%20Yalan.mp3', renk: '#7d3a2f', harf: 'A' },
+  { baslik: 'Bergüzâr', sanatci: 'Fatih Demirhan', src: 'https://github.com/blackpointlive/mp3-box/raw/refs/heads/main/Fatih%20Demirhan-Berg%C3%BCzar.mp3', renk: '#2f5d57', harf: 'F' },
+  { baslik: 'Adagio', sanatci: 'Lara Fabian', src: 'https://github.com/blackpointlive/mp3-box/raw/refs/heads/main/Lara%20Fabian%20-%20Adagio%20(Video).mp3', renk: '#4a4d63', harf: 'L' },
+  { baslik: 'One Mans Dream', sanatci: 'Yanni', src: 'https://github.com/blackpointlive/mp3-box/raw/refs/heads/main/Yanni%20One%20Mans%20Dream.mp3', renk: '#7d3a2f', harf: 'A' },
+];
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const rackList = $('rackList'), rackCount = $('rackCount');
+  const deck = $('deck');
+  const cassetteBig = $('cassetteBig'), deckTitle = $('deckTitle'), deckArtist = $('deckArtist'), deckSide = $('deckSide');
+  const counter = $('counter');
+  const btnPrev = $('btnPrev'), btnPlay = $('btnPlay'), btnPause = $('btnPause'), btnStop = $('btnStop'), btnNext = $('btnNext');
+
+  const audio = new Audio();
+  audio.preload = 'metadata';
+
+  let current = -1;
+  let playState = 'stopped'; /* 'playing' | 'paused' | 'stopped' */
+
+  /* Etiket harfi: TRACKS'taki harf alanı; yoksa sıraya göre A, B, C… */
+  const sideLetter = (t, i) => (t && t.harf != null && String(t.harf).trim()) || String.fromCharCode(65 + (i % 26));
+  const hasSrc = () => current >= 0 && !!(TRACKS[current] && TRACKS[current].src && TRACKS[current].src.trim());
+
+  function updateTransport() {
+    deck.classList.toggle('is-playing', playState === 'playing');
+    deck.classList.toggle('is-paused', playState === 'paused');
+    rackList.classList.toggle('is-playing', playState === 'playing');
+    btnPlay.disabled = playState === 'playing' || !hasSrc();
+    btnPause.disabled = playState !== 'playing';
+  }
+
+  function updateTimeUI() {
+    const cur = isFinite(audio.currentTime) ? audio.currentTime : 0;
+    counter.textContent = String(Math.min(9999, Math.floor(cur))).padStart(4, '0');
+  }
+
+  /* ---------- Raf: yatay kasetler ---------- */
+  function buildRack() {
+    rackList.innerHTML = '';
+    TRACKS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cass-mini';
+      b.setAttribute('aria-label', sideLetter(t, i) + ' — ' + t.baslik + ' — ' + t.sanatci + ' (teybe koy)');
+      b.innerHTML =
+        '<span class="mini-label">' +
+          '<span class="mini-letter" aria-hidden="true"></span>' +
+          '<span class="mini-text"><span class="mini-title"></span><span class="mini-artist"></span></span>' +
+        '</span>';
+      b.querySelector('.mini-letter').textContent = sideLetter(t, i);
+      b.querySelector('.mini-title').textContent = t.baslik;
+      b.querySelector('.mini-artist').textContent = t.sanatci;
+      b.addEventListener('click', () => loadTrack(i, { autoplay: false }));
+      rackList.appendChild(b);
+    });
+    /* Kaset sayısı listeden otomatik hesaplanır */
+    rackCount.textContent = TRACKS.length + ' kaset';
+  }
+
+  /* ---------- Kaseti teybe koy ---------- */
+  function loadTrack(i, opts) {
+    opts = opts || {};
+    if (i < 0 || i >= TRACKS.length) return;
+    audio.pause();
+    current = i;
+    const t = TRACKS[i];
+
+    cassetteBig.style.setProperty('--shell', t.renk || '#7d3a2f');
+    deckTitle.textContent = t.baslik;
+    deckArtist.textContent = t.sanatci;
+    deckSide.textContent = sideLetter(t, i);
+    Array.prototype.forEach.call(rackList.children, (el, k) => {
+      const on = k === i;
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-pressed', String(on));
+    });
+
+    if (t.src && t.src.trim()) {
+      if (audio.getAttribute('src') !== t.src) audio.setAttribute('src', t.src);
+      audio.load();
+    } else {
+      audio.removeAttribute('src');
+      audio.load();
+    }
+
+    playState = 'stopped';
+    updateTransport();
+    audio.currentTime = 0;
+    counter.textContent = '0000';
+
+    if (opts.autoplay) startPlay();
+  }
+
+  /* ---------- Taşıma ---------- */
+  function startPlay() {
+    if (!hasSrc()) return;
+    if (audio.ended || (isFinite(audio.duration) && audio.duration > 0 && audio.currentTime >= audio.duration - 0.02)) {
+      audio.currentTime = 0;
+    }
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        playState = 'stopped';
+        updateTransport();
+      });
+    }
+  }
+
+  function doPause() {
+    if (playState !== 'playing') return;
+    audio.pause();
+    playState = 'paused';
+    updateTransport();
+  }
+
+  function doStop() {
+    audio.pause();
+    try { audio.currentTime = 0; } catch (err) { /* henüz yüklenmedi */ }
+    playState = 'stopped';
+    updateTransport();
+    updateTimeUI();
+  }
+
+  function step(dir) {
+    if (!TRACKS.length) return;
+    const wasPlaying = playState === 'playing';
+    const next = current < 0 ? 0 : (current + dir + TRACKS.length) % TRACKS.length;
+    loadTrack(next, { autoplay: wasPlaying });
+  }
+
+  /* ---------- Ses olayları ---------- */
+  audio.addEventListener('playing', () => {
+    playState = 'playing';
+    updateTransport();
+  });
+  audio.addEventListener('pause', () => {
+    if (playState === 'playing') {
+      playState = 'paused';
+      updateTransport();
+    }
+  });
+  audio.addEventListener('ended', () => {
+    /* Şarkı bitti: makaralar durur, kaset başa döner */
+    playState = 'stopped';
+    try { audio.currentTime = 0; } catch (err) { /* yok say */ }
+    updateTransport();
+    updateTimeUI();
+  });
+  audio.addEventListener('durationchange', updateTimeUI);
+  audio.addEventListener('loadedmetadata', updateTimeUI);
+  audio.addEventListener('timeupdate', updateTimeUI);
+  audio.addEventListener('error', () => {
+    if (!hasSrc()) return;
+    playState = 'stopped';
+    updateTransport();
+    updateTimeUI();
+  });
+
+  btnPlay.addEventListener('click', startPlay);
+  btnPause.addEventListener('click', doPause);
+  btnStop.addEventListener('click', doStop);
+  btnPrev.addEventListener('click', () => step(-1));
+  btnNext.addEventListener('click', () => step(1));
+
+  buildRack();
+  if (TRACKS.length) loadTrack(0, { autoplay: false });
+  else { updateTransport(); }
+})();
+</script>
+
+</body>
+</html>

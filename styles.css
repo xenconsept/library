@@ -615,6 +615,7 @@
     .book--teal { --spine-dark: #072226; --spine-mid: #135a63; --spine-light: rgba(56, 178, 192, .56); }
     .book--crimson { --spine-dark: #330d09; --spine-mid: #852217; --spine-light: rgba(235, 92, 72, .55); }
     .book--plum { --spine-dark: #290c24; --spine-mid: #691e5b; --spine-light: rgba(204, 86, 182, .54); }
+    .book--indigo { --spine-dark: #0c1030; --spine-mid: #28347a; --spine-light: rgba(104, 124, 232, .56); }
 
     .book-stage {
     position: fixed;
